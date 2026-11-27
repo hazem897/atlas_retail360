@@ -1,14 +1,17 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Package, Layers, Tag, Euro, AlertCircle } from 'lucide-react'
+
+import { AlertCircle } from 'lucide-react'
+
+import { apiFetch } from '@/lib/api'
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/products')
+    apiFetch('/products')
       .then((res) => res.json())
       .then((data) => {
         if (data.success) setProducts(data.products)

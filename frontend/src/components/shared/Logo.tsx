@@ -1,4 +1,5 @@
 import Image from 'next/image'
+
 import themeConfig from '@/configs/themeConfig'
 import { cn } from '@/lib/utils'
 

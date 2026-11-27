@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+
 // Next Imports
 import Link from 'next/link'
 
@@ -36,7 +38,9 @@ const ResetPassword = () => {
 
         <CardContent className='space-y-4 px-6'>
           {/* ResetPassword Form */}
-          <ResetPasswordForm />
+          <Suspense fallback={null}>
+            <ResetPasswordForm />
+          </Suspense>
 
           <Button
             variant='ghost'

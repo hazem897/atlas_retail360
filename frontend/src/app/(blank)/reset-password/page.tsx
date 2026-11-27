@@ -1,6 +1,9 @@
+import { Suspense } from 'react'
+
+import { ShieldCheck } from 'lucide-react'
+
 import Logo from '@/components/shared/Logo'
 import ResetPasswordForm from '@/views/pages/auth/reset-password/reset-password-form'
-import { ShieldCheck } from 'lucide-react'
 
 export default function ResetPasswordPage() {
   return (
@@ -30,7 +33,9 @@ export default function ResetPasswordPage() {
             </p>
           </div>
 
-          <ResetPasswordForm />
+          <Suspense fallback={null}>
+            <ResetPasswordForm />
+          </Suspense>
         </div>
       </div>
     </div>

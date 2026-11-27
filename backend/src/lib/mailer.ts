@@ -11,7 +11,7 @@ const transporter = nodemailer.createTransport({
 })
 
 export async function sendOtpEmail(email: string, adminName: string, otpCode: string): Promise<boolean> {
-  const subject = `[Atlas Retail 360] Votre code de sécurité 2FA : ${otpCode}`
+  const subject = '[Atlas Retail 360] Votre code de sécurité 2FA'
   const htmlContent = `
     <!DOCTYPE html>
     <html lang="fr">
@@ -46,7 +46,7 @@ export async function sendOtpEmail(email: string, adminName: string, otpCode: st
           </p>
           <div class="otp-box">
             <div class="otp-code">${otpCode}</div>
-            <div class="badge">Valable 5 minutes</div>
+            <div class="badge">Valable 1 minute 30 secondes</div>
           </div>
         </div>
         <div class="footer">
@@ -57,28 +57,286 @@ export async function sendOtpEmail(email: string, adminName: string, otpCode: st
     </html>
   `
 
-  console.log(`\n======================================================`)
-  console.log(`[BACKEND ATLAS RETAIL 360 - CODE DE SÉCURITÉ 2FA OTP]`)
-  console.log(`Destinataire : ${adminName} <${email}>`)
-  console.log(`Code OTP     : ${otpCode}`)
-  console.log(`Expiration   : 5 minutes`)
-  console.log(`======================================================\n`)
+  const hasSmtpCredentials =
+    Boolean(process.env.SMTP_USER) &&
+    Boolean(process.env.SMTP_PASS) &&
+    process.env.SMTP_PASS !== 'votre_mot_de_passe_application_ici'
+
+  if (!hasSmtpCredentials) {
+    if (process.env.NODE_ENV !== 'production' && process.env.ENABLE_EMAIL_LOG_FALLBACK === 'true') {
+      console.info(`[DEV OTP for ${email}] ${otpCode}`)
+      return true
+    }
+
+    console.error('[SMTP] Credentials are not configured.')
+    return false
+  }
 
   try {
-    if (process.env.SMTP_USER && process.env.SMTP_PASS && process.env.SMTP_PASS !== 'votre_mot_de_passe_application_ici') {
-      await transporter.sendMail({
-        from: process.env.SMTP_FROM || 'Atlas Retail 360 <no-reply@atlasretail360.com>',
-        to: email,
-        subject,
-        html: htmlContent,
-      })
-      console.log(`[SMTP] Email OTP envoyé avec succès à ${email}`)
-    } else {
-      console.log(`[SMTP Notice] Code affiché dans le terminal (ENABLE_EMAIL_LOG_FALLBACK).`)
-    }
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || 'Atlas Retail 360 <no-reply@atlasretail360.com>',
+      to: email,
+      subject,
+      html: htmlContent,
+    })
     return true
   } catch (error) {
     console.error('[SMTP Error] Échec de l\'envoi email :', error)
-    return process.env.ENABLE_EMAIL_LOG_FALLBACK === 'true'
+    if (process.env.NODE_ENV !== 'production' && process.env.ENABLE_EMAIL_LOG_FALLBACK === 'true') {
+      console.info(`[DEV OTP for ${email}] ${otpCode}`)
+      return true
+    }
+
+    return false
+  }
+}
+
+export async function sendAccountCredentialsEmail(
+  email: string,
+  name: string,
+  role: string,
+  temporaryPassword: string,
+  loginUrl: string
+): Promise<boolean> {
+  const escapedName = name.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
+    return entities[character]
+  })
+  const roleLabel: Record<string, string> = {
+    MANAGER: 'Manager',
+    ZONE_MANAGER: 'Responsable de zone',
+  }
+  const escapedEmail = email.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
+    return entities[character]
+  })
+  const escapedPassword = temporaryPassword.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
+    return entities[character]
+  })
+  const accountRole = roleLabel[role] || role
+
+  const hasSmtpCredentials =
+    Boolean(process.env.SMTP_USER) &&
+    Boolean(process.env.SMTP_PASS) &&
+    process.env.SMTP_PASS !== 'votre_mot_de_passe_application_ici'
+
+  if (!hasSmtpCredentials) {
+    console.error('[SMTP] Credentials are not configured.')
+    return false
+  }
+
+  try {
+    const delivery = await transporter.sendMail({
+      from: process.env.SMTP_FROM || `Atlas Retail 360 <${process.env.SMTP_USER}>`,
+      to: email,
+      subject: 'Bienvenue chez Atlas Retail 360 — votre accès est prêt',
+      text: `ATLAS RETAIL 360
+SPORT. PLUS LOIN ENSEMBLE.
+
+Bienvenue, ${name} !
+
+Votre espace ${accountRole} est prêt. Vous pouvez dès maintenant vous connecter à la plateforme Atlas Retail 360.
+
+VOS IDENTIFIANTS
+Adresse e-mail : ${email}
+Mot de passe temporaire : ${temporaryPassword}
+
+Se connecter : ${loginUrl}
+
+Pour protéger votre compte, gardez ces identifiants confidentiels et modifiez votre mot de passe depuis votre profil après connexion.
+
+Si vous n’attendiez pas cette invitation, contactez l’administrateur de votre organisation.
+
+Atlas Retail 360 · Sport. Plus loin ensemble.`,
+      html: `
+        <!doctype html>
+        <html lang="fr">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="color-scheme" content="light">
+            <title>Votre accès Atlas Retail 360</title>
+          </head>
+          <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#172b3f;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f9;">
+              <tr>
+                <td align="center" style="padding:36px 16px;">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:18px;overflow:hidden;">
+                    <tr>
+                      <td style="padding:30px 36px;background-color:#12304a;background-image:linear-gradient(120deg,#12304a,#0b2238);">
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                          <tr>
+                            <td style="font-size:23px;font-weight:700;letter-spacing:-0.4px;color:#ffffff;">
+                              Atlas Retail <span style="color:#2dd4bf;">360</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding-top:6px;color:#fbbf24;font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;">
+                              Sport. Plus loin ensemble.
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:34px 36px 12px;">
+                        <span style="display:inline-block;padding:6px 11px;border:1px solid #ccfbf1;border-radius:999px;background-color:#f0fdfa;color:#0f766e;font-size:11px;font-weight:700;letter-spacing:0.4px;">
+                          INVITATION À REJOINDRE LA PLATEFORME
+                        </span>
+                        <h1 style="margin:20px 0 10px;color:#12304a;font-size:25px;line-height:1.3;">Bienvenue, ${escapedName} !</h1>
+                        <p style="margin:0;color:#526477;font-size:15px;line-height:1.7;">
+                          Votre espace <strong style="color:#12304a;">${accountRole}</strong> est prêt. Vous pouvez dès maintenant accéder à Atlas Retail 360 avec les identifiants ci-dessous.
+                        </p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:20px 36px 10px;">
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #dbe5ed;border-radius:12px;background-color:#f8fafc;">
+                          <tr>
+                            <td style="padding:18px 20px 8px;color:#64748b;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">
+                              VOS IDENTIFIANTS DE CONNEXION
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding:10px 20px 4px;color:#64748b;font-size:12px;">Adresse e-mail</td>
+                          </tr>
+                          <tr>
+                            <td style="padding:0 20px 14px;color:#12304a;font-size:15px;font-weight:700;word-break:break-word;">${escapedEmail}</td>
+                          </tr>
+                          <tr>
+                            <td style="padding:12px 20px 4px;border-top:1px solid #e2e8f0;color:#64748b;font-size:12px;">Mot de passe temporaire</td>
+                          </tr>
+                          <tr>
+                            <td style="padding:0 20px 20px;color:#12304a;font-family:Consolas,'Courier New',monospace;font-size:16px;font-weight:700;word-break:break-all;">${escapedPassword}</td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td align="center" style="padding:22px 36px 16px;">
+                        <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                          <tr>
+                            <td align="center" bgcolor="#0d9488" style="border-radius:9px;">
+                              <a href="${loginUrl}" target="_blank" style="display:inline-block;padding:14px 28px;border:1px solid #0d9488;border-radius:9px;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">
+                                Accéder à mon espace&nbsp; →
+                              </a>
+                            </td>
+                          </tr>
+                        </table>
+                        <p style="margin:13px 0 0;color:#64748b;font-size:11px;line-height:1.6;">
+                          Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
+                          <a href="${loginUrl}" style="color:#0f766e;word-break:break-all;">${loginUrl}</a>
+                        </p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:12px 36px 28px;">
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-left:3px solid #f59e0b;background-color:#fffbeb;">
+                          <tr>
+                            <td style="padding:13px 15px;color:#713f12;font-size:12px;line-height:1.7;">
+                              <strong>Conseil de sécurité</strong><br>
+                              Gardez ce mot de passe confidentiel et modifiez-le depuis votre profil après votre première connexion.
+                            </td>
+                          </tr>
+                        </table>
+                        <p style="margin:20px 0 0;color:#64748b;font-size:12px;line-height:1.7;">
+                          Vous n’attendiez pas cette invitation ? Contactez l’administrateur de votre organisation. Ne transférez pas ce message : il contient vos informations de connexion.
+                        </p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td align="center" style="padding:19px 24px;background-color:#f8fafc;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:11px;line-height:1.7;">
+                        Atlas Retail 360<br>
+                        <span style="color:#64748b;">Sport. Plus loin ensemble.</span>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </body>
+        </html>
+      `,
+    })
+
+    if (!delivery.accepted.some((recipient) =>
+      (typeof recipient === 'string' ? recipient : recipient.address).toLowerCase() === email.toLowerCase()
+    )) {
+      console.error('[SMTP] The mail server did not accept the account recipient.')
+      return false
+    }
+
+    return true
+  } catch (error) {
+    console.error('[SMTP Error] Échec de l\'envoi des informations de compte :', error)
+    return false
+  }
+}
+
+export async function sendPasswordResetEmail(email: string, adminName: string, resetUrl: string): Promise<boolean> {
+  const hasSmtpCredentials =
+    Boolean(process.env.SMTP_USER) &&
+    Boolean(process.env.SMTP_PASS) &&
+    process.env.SMTP_PASS !== 'votre_mot_de_passe_application_ici'
+
+  if (!hasSmtpCredentials) {
+    if (process.env.NODE_ENV !== 'production' && process.env.ENABLE_EMAIL_LOG_FALLBACK === 'true') {
+      console.info(`[DEV password reset for ${email}] ${resetUrl}`)
+      return true
+    }
+
+    console.error('[SMTP] Credentials are not configured.')
+    return false
+  }
+
+  const escapedName = adminName.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
+
+    return entities[character]
+  })
+
+  try {
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || `Atlas Retail 360 <${process.env.SMTP_USER}>`,
+      to: email,
+      subject: 'Atlas Retail 360 - Réinitialisation de votre mot de passe',
+      text: `Bonjour ${adminName},\n\nUtilisez ce lien (valable 15 minutes) pour réinitialiser votre mot de passe :\n${resetUrl}`,
+      html: `<p>Bonjour <strong>${escapedName}</strong>,</p><p>Utilisez ce lien (valable 15 minutes) pour réinitialiser votre mot de passe :</p><p><a href="${resetUrl}">Réinitialiser mon mot de passe</a></p>`,
+    })
+
+    return true
+  } catch (error) {
+    console.error('[SMTP Error] Échec de l envoi du lien de réinitialisation :', error)
+    if (process.env.NODE_ENV !== 'production' && process.env.ENABLE_EMAIL_LOG_FALLBACK === 'true') {
+      console.info(`[DEV password reset for ${email}] ${resetUrl}`)
+      return true
+    }
+
+    return false
   }
 }

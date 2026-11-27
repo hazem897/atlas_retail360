@@ -1,11 +1,13 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+
+import { useSearchParams } from 'next/navigation'
 import { Loader2, AlertCircle, RefreshCw, CheckCircle2, ArrowRight } from 'lucide-react'
 
+import { apiFetch } from '@/lib/api'
+
 export default function TwoStepsForm() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const emailParam = searchParams.get('email') || ''
 
@@ -18,15 +20,18 @@ export default function TwoStepsForm() {
 
   useEffect(() => {
     if (timeLeft <= 0) return
+
     const timer = setInterval(() => {
       setTimeLeft((prev) => prev - 1)
     }, 1000)
+
     return () => clearInterval(timer)
   }, [timeLeft])
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
+
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
 
@@ -37,7 +42,7 @@ export default function TwoStepsForm() {
     setLoading(true)
 
     try {
-      const res = await fetch('/api/auth/verify-otp', {
+      const res = await apiFetch('/auth/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: emailParam, otp: codeToVerify }),
@@ -48,12 +53,22 @@ export default function TwoStepsForm() {
       if (!res.ok || !data.success) {
         setError(data.message || 'Code invalide ou expiré.')
         setLoading(false)
+
         return
       }
 
-      router.push('/home')
-      router.refresh()
-    } catch (err) {
+      const sessionResponse = await apiFetch('/auth/me', { cache: 'no-store' })
+      const sessionData = await sessionResponse.json()
+
+      if (!sessionResponse.ok || !sessionData.authenticated) {
+        setError('Code accepté, mais la session n’a pas pu être confirmée. Réessayez la connexion.')
+        setLoading(false)
+
+        return
+      }
+
+      window.location.replace('/home')
+    } catch {
       setError('Erreur de validation du code OTP.')
       setLoading(false)
     }
@@ -61,16 +76,21 @@ export default function TwoStepsForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
     if (otp.length !== 6) {
       setError('Veuillez saisir un code OTP complet à 6 chiffres.')
+
       return
     }
+
     await verifyCode(otp)
   }
 
   const handleOtpChange = (val: string) => {
     const cleaned = val.replace(/\D/g, '').slice(0, 6)
+
     setOtp(cleaned)
+
     if (cleaned.length === 6 && !loading) {
       verifyCode(cleaned)
     }
@@ -82,7 +102,7 @@ export default function TwoStepsForm() {
     setResending(true)
 
     try {
-      const res = await fetch('/api/auth/resend-otp', {
+      const res = await apiFetch('/auth/resend-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: emailParam }),
@@ -93,13 +113,14 @@ export default function TwoStepsForm() {
       if (!res.ok || !data.success) {
         setError(data.message || 'Impossible de renvoyer le code pour le moment.')
         setResending(false)
+
         return
       }
 
       setSuccessMsg('Un nouveau code OTP a été envoyé à votre adresse email.')
       setTimeLeft(90)
       setResending(false)
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la demande de renvoi.')
       setResending(false)
     }

@@ -97,6 +97,11 @@ export const navItems: NavItem[] = [
         href: '/reports',
       },
       {
+        icon: 'ShieldCheck',
+        label: 'Data Quality & File Validation',
+        href: '/data-quality',
+      },
+      {
         icon: 'Shield',
         label: 'Administration & Logs',
         href: '/admin',

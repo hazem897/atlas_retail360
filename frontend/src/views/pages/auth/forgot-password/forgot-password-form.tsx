@@ -1,8 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+
 import Link from 'next/link'
 import { Mail, Loader2, AlertCircle, CheckCircle2, ArrowLeft, ArrowRight } from 'lucide-react'
+
+import { apiFetch } from '@/lib/api'
 
 export default function ForgotPasswordForm() {
   const [email, setEmail] = useState('')
@@ -17,22 +20,24 @@ export default function ForgotPasswordForm() {
     setLoading(true)
 
     try {
-      const res = await fetch('/api/auth/forgot-password', {
+      const res = await apiFetch('/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       })
+
       const data = await res.json()
 
       if (!res.ok || !data.success) {
         setError(data.message || 'Impossible d envoyer l email pour le moment.')
         setLoading(false)
+
         return
       }
 
       setSuccess(data.message || 'Un email sécurisé contenant un lien de réinitialisation vous a été envoyé.')
       setEmail('')
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la communication avec le serveur.')
     } finally {
       setLoading(false)

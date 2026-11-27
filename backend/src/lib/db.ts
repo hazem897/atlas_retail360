@@ -4,11 +4,14 @@ import dotenv from 'dotenv'
 dotenv.config()
 
 const { Pool } = pg
+const connectionString = process.env.DATABASE_URL
+
+if (!connectionString) {
+  throw new Error('DATABASE_URL doit être défini dans backend/.env.')
+}
 
 export const pool = new Pool({
-  connectionString:
-    process.env.DATABASE_URL ||
-    'postgresql://postgres:postgres@localhost:5432/Altas_Retail',
+  connectionString,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,

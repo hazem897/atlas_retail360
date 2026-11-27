@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
+
 import type { Metadata } from 'next'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
+
 import Providers from '@/components/Providers'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import './globals.css'
 import ScrollToTop from '@/components/layout/ScrollToTop'
+import SessionTimeout from '@/components/SessionTimeout'
 
 export const metadata: Metadata = {
   title: 'Atlas Retail 360 - Plateforme Décisionnelle & E-Commerce',
@@ -27,6 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <NuqsAdapter>
           <Providers>
             <TooltipProvider>
+              <SessionTimeout />
               {children}
               <ScrollToTop />
             </TooltipProvider>

@@ -3,7 +3,7 @@
 // React Imports
 import { type ComponentType } from 'react'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 // Next Imports
 import Link from 'next/link'
@@ -14,10 +14,11 @@ import * as Icon from 'lucide-react'
 import { ChevronRightIcon, SquareArrowOutUpRightIcon } from 'lucide-react'
 
 // Type Imports
+import Image from 'next/image'
+
 import type { MenuGroupSubItem, MenuItem, MenuLeafSubItem, MenuSubItem, NavItem } from '@/configs/navConfig'
 
 // Component Imports
-import Image from 'next/image'
 import { useAdmin } from '@/contexts/AdminContext'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
@@ -52,12 +53,9 @@ import {
 
 // Config Imports
 import { navItems } from '@/configs/navConfig'
-import themeConfig from '@/configs/themeConfig'
 
 // Util Imports
 import { cn } from '@/lib/utils'
-
-import { getNavApps } from '@/lib/nav-apps'
 
 const isSubGroup = (item: MenuSubItem): item is MenuGroupSubItem => 'childItems' in item
 
@@ -455,49 +453,28 @@ const SidebarLayout = () => {
   const initials = (admin?.firstName?.[0] || name[0] || 'H') + (admin?.lastName?.[0] || name[1] || 'A')
   const avatarUrl = admin?.avatarUrl
 
-  // Remove this state when the nav-apps API is removed. Until then, this state is used to hold the external nav-apps fetched from the API JSON.
-  const [externalApps, setExternalApps] = useState<MenuItem[]>([])
-
   // Branches the user has explicitly opened or closed, keyed by label. It lives here rather
   // than inside each Collapsible so it survives the swap between the inline sub-menu and the
   // icon-mode flyout — collapsing and re-expanding the sidebar keeps the tree as it was.
   // Anything absent from this map falls back to "open if it holds the active route".
   const [openItems, setOpenItems] = useState<Record<string, boolean>>({})
 
-  useEffect(() => {
-    let mounted = true
+  const navGroups = navItems
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => {
+        if ('href' in item && item.href === '/admin') {
+          return admin?.role === 'SUPER_ADMIN'
+        }
 
-    getNavApps().then(data => {
-      if (!mounted) return
+        if ('href' in item && item.href === '/data-quality') {
+          return admin?.role === 'SUPER_ADMIN'
+        }
 
-      setExternalApps(
-        data.map(app => ({
-          icon: app.icon as MenuItem['icon'],
-          label: app.name,
-          href: app.href,
-          badge: 'Pro',
-          badgeClassName: 'right-8',
-          ...(app.openInNewTab ? { target: '_self' as const } : {})
-        }))
-      )
-    })
-
-    return () => {
-      mounted = false
-    }
-  }, [])
-
-  // Nav groups rendered in the sidebar.
-  // Remove the externalApps branch when the nav-apps API is removed. Until then, this is used to merge external nav-apps into the "Apps" group.
-  const navGroups = useMemo(
-    () =>
-      externalApps.length > 0
-        ? navItems.map(item =>
-            item.groupLabel === 'Apps' ? { ...item, items: item.items.concat(externalApps) } : item
-          )
-        : navItems,
-    [externalApps]
-  )
+        return true
+      }),
+    }))
+    .filter((group) => group.items.length > 0)
 
   const activeBranchKeys = useMemo(
     () => getActiveBranchKeys(navGroups, pathname, searchParams),

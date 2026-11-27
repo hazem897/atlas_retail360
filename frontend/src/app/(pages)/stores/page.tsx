@@ -1,14 +1,17 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Store, MapPin, Globe, Building, CheckCircle2 } from 'lucide-react'
+
+import { MapPin, Globe, Building, CheckCircle2 } from 'lucide-react'
+
+import { apiFetch } from '@/lib/api'
 
 export default function StoresPage() {
   const [stores, setStores] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/stores')
+    apiFetch('/stores')
       .then((res) => res.json())
       .then((data) => {
         if (data.success) setStores(data.stores)

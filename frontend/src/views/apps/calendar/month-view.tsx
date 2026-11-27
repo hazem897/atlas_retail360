@@ -135,7 +135,6 @@ export function MonthView({ currentDate, events, onEventSelect, onEventCreate }:
   })
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMounted(true)
   }, [])
 

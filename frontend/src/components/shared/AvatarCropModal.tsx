@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useRef, useEffect, useCallback } from 'react'
+
 import {
   ZoomIn,
   ZoomOut,
@@ -49,6 +50,7 @@ export default function AvatarCropModal({
   const handleAutoCenterFace = () => {
     setScale(0.85)
     setRotation(0)
+
     // Décalage vers le haut pour placer naturellement la tête au centre du cercle
     setPosition({ x: 0, y: 80 })
     setError(null)
@@ -72,6 +74,7 @@ export default function AvatarCropModal({
     // Si l'image est plus haute que large (portrait comme sur la photo), décaler vers le haut pour centrer le visage
     if (imageRef.current) {
       const { naturalWidth, naturalHeight } = imageRef.current
+
       if (naturalHeight > naturalWidth) {
         setScale(0.85)
         setPosition({ x: 0, y: 80 })
@@ -84,26 +87,31 @@ export default function AvatarCropModal({
   // Chargement d'un fichier local depuis l'ordinateur
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
       setError('Veuillez sélectionner un fichier image valide (JPG, PNG, WebP).')
+
       return
     }
 
     if (file.size > 5 * 1024 * 1024) {
       setError('La taille de l image ne doit pas dépasser 5 Mo.')
+
       return
     }
 
     setError(null)
     const reader = new FileReader()
+
     reader.onload = () => {
       setImageSrc(reader.result as string)
       setScale(0.85)
       setPosition({ x: 0, y: 80 })
       setRotation(0)
     }
+
     reader.readAsDataURL(file)
   }
 
@@ -137,6 +145,7 @@ export default function AvatarCropModal({
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('mouseup', handleMouseUp)
     }
+
     return () => {
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('mouseup', handleMouseUp)
@@ -147,6 +156,7 @@ export default function AvatarCropModal({
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault()
     const delta = e.deltaY < 0 ? 0.08 : -0.08
+
     setScale((prev) => Math.min(Math.max(0.15, prev + delta), 3.5))
   }
 
@@ -160,6 +170,7 @@ export default function AvatarCropModal({
     try {
       const cropSize = 360 // Résolution HD pour l'avatar
       const canvas = document.createElement('canvas')
+
       canvas.width = cropSize
       canvas.height = cropSize
       const ctx = canvas.getContext('2d')
@@ -197,8 +208,10 @@ export default function AvatarCropModal({
           if (!blob) {
             setError('Erreur lors du traitement de l image.')
             setSaving(false)
+
             return
           }
+
           await onSave(blob)
           setSaving(false)
           onClose()
@@ -260,6 +273,7 @@ export default function AvatarCropModal({
               <img
                 ref={imageRef}
                 src={imageSrc}
+                crossOrigin='anonymous'
                 alt='Aperçu'
                 onLoad={onImageLoad}
                 onMouseDown={handleMouseDown}

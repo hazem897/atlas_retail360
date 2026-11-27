@@ -1,40 +1,46 @@
+import { ShieldCheck } from 'lucide-react'
+
 import Logo from '@/components/shared/Logo'
 import LoginForm from '@/views/pages/auth/login/login-form'
-import { ShieldCheck, Sparkles } from 'lucide-react'
 
 const Login = () => {
   return (
-    <div className='relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0A1624] px-4 py-12 sm:px-6 lg:px-8'>
-      {/* Background Animated Gradient Blobs */}
-      <div className='absolute -top-40 -left-40 size-96 rounded-full bg-[#0D9488]/20 blur-3xl pointer-events-none animate-pulse' />
-      <div className='absolute -bottom-40 -right-40 size-96 rounded-full bg-[#F59E0B]/15 blur-3xl pointer-events-none animate-pulse' />
-      <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-radial from-[#12304A]/60 via-transparent to-transparent pointer-events-none' />
+    <main className='login-page relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-6'>
+      <div aria-hidden='true' className='login-grid pointer-events-none absolute inset-0' />
+      <div aria-hidden='true' className='login-orb login-orb-teal pointer-events-none absolute' />
+      <div aria-hidden='true' className='login-orb login-orb-gold pointer-events-none absolute' />
 
-      <div className='z-10 w-full max-w-md'>
-        {/* Card Glassmorphism */}
-        <div className='relative rounded-3xl border border-slate-700/60 bg-slate-900/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10 transition-all duration-300 hover:border-slate-600/80'>
-          {/* Header */}
-          <div className='mb-8 flex flex-col items-center text-center'>
-            <Logo showSlogan={true} light={true} className='mb-4' />
-            
-            <div className='inline-flex items-center gap-1.5 rounded-full bg-[#0D9488]/15 border border-[#0D9488]/30 px-3.5 py-1 text-xs font-semibold text-[#0D9488] shadow-sm'>
+      <section className='login-card-enter relative z-10 w-full max-w-[460px]'>
+        <div className='relative overflow-hidden rounded-[28px] border border-white/10 bg-[#0e1a2c]/90 p-7 shadow-[0_32px_100px_-32px_rgba(0,0,0,0.8)] backdrop-blur-2xl sm:p-10'>
+          <div aria-hidden='true' className='absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#0D9488]/80 to-transparent' />
+
+          <header className='mb-8 flex flex-col items-center text-center'>
+            <Logo showSlogan light className='mb-7' />
+
+            <div className='inline-flex items-center gap-2 rounded-full border border-[#0D9488]/25 bg-[#0D9488]/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-teal-300'>
               <ShieldCheck className='size-3.5' />
-              <span>Console Décisionnelle Sécurisée</span>
+              <span>Connexion sécurisée · Vérification en deux étapes</span>
             </div>
 
-            <h2 className='mt-4 text-2xl font-extrabold tracking-tight text-white'>
-              Espace Administrateur
-            </h2>
-            <p className='mt-1.5 text-xs text-slate-400 max-w-xs'>
-              Connectez-vous pour accéder au pilotage stratégique d'Atlas Retail 360
+            <h1 className='mt-6 text-[27px] font-bold tracking-tight text-white sm:text-3xl'>
+              Bienvenue sur votre espace
+            </h1>
+            <p className='mt-2 max-w-sm text-sm leading-6 text-slate-400'>
+              Connectez-vous pour accéder à votre espace Atlas Retail 360.
             </p>
-          </div>
+          </header>
 
-          {/* Form */}
           <LoginForm />
+
+          <footer className='mt-7 border-t border-white/[0.08] pt-5 text-center text-xs text-slate-500'>
+            <span className='inline-flex items-center gap-2'>
+              <span className='size-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]' />
+              Vos données sont protégées et chiffrées
+            </span>
+          </footer>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   )
 }
 

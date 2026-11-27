@@ -11,7 +11,15 @@ CREATE TABLE IF NOT EXISTS admins (
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(50) DEFAULT 'SUPER_ADMIN',
-    avatar_url VARCHAR(255),
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    phone VARCHAR(50),
+    avatar_url TEXT,
+    password_changed_at TIMESTAMP WITH TIME ZONE,
+    language VARCHAR(10) DEFAULT 'fr',
+    date_format VARCHAR(20) DEFAULT 'DD/MM/YYYY',
+    email_notifications BOOLEAN DEFAULT TRUE,
+    security_alerts BOOLEAN DEFAULT TRUE,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -36,6 +44,18 @@ CREATE TABLE IF NOT EXISTS sessions (
     user_agent TEXT,
     ip_address VARCHAR(45),
     expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    last_activity TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    location VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id SERIAL PRIMARY KEY,
+    admin_id INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+    email VARCHAR(255) NOT NULL,
+    token VARCHAR(128) UNIQUE NOT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    is_used BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -60,12 +80,36 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS admin_zone_assignments (
+    id SERIAL PRIMARY KEY,
+    admin_id INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+    country VARCHAR(50) NOT NULL,
+    city VARCHAR(100),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (admin_id, country, city)
+);
+ALTER TABLE admin_zone_assignments ADD COLUMN IF NOT EXISTS city VARCHAR(100);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_zone_assignments_unique
+    ON admin_zone_assignments (admin_id, country, COALESCE(city, '__ALL_CITIES__'));
+
 -- Index pour performances et sécurité
 CREATE INDEX IF NOT EXISTS idx_admins_email ON admins(email);
 CREATE INDEX IF NOT EXISTS idx_otp_email ON otp_verifications(email);
 CREATE INDEX IF NOT EXISTS idx_otp_expires ON otp_verifications(expires_at);
 CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token);
 CREATE INDEX IF NOT EXISTS idx_login_attempts_email ON login_attempts(email);
+-- Migrations sûres pour les bases déjà initialisées avec une version antérieure du schéma
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS first_name VARCHAR(100);
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS last_name VARCHAR(100);
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMP WITH TIME ZONE;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS language VARCHAR(10) DEFAULT 'fr';
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS date_format VARCHAR(20) DEFAULT 'DD/MM/YYYY';
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS email_notifications BOOLEAN DEFAULT TRUE;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS security_alerts BOOLEAN DEFAULT TRUE;
+ALTER TABLE admins ALTER COLUMN avatar_url TYPE TEXT;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS last_activity TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS location VARCHAR(255);
 
 -- 2. TABLES METIER RETAIL 360
 CREATE TABLE IF NOT EXISTS stores (

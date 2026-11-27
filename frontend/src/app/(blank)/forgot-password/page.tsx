@@ -1,6 +1,7 @@
+import { ShieldCheck } from 'lucide-react'
+
 import Logo from '@/components/shared/Logo'
 import ForgotPasswordForm from '@/views/pages/auth/forgot-password/forgot-password-form'
-import { ShieldCheck } from 'lucide-react'
 
 export default function ForgotPasswordPage() {
   return (

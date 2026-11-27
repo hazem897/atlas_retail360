@@ -1,9 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Lock, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react'
+
+import { apiFetch } from '@/lib/api'
 
 export default function ResetPasswordForm() {
   const router = useRouter()
@@ -23,32 +26,37 @@ export default function ResetPasswordForm() {
 
     if (!token) {
       setError('Jeton de réinitialisation manquant dans l URL.')
+
       return
     }
 
     if (newPassword !== confirmPassword) {
       setError('Les deux mots de passe ne correspondent pas.')
+
       return
     }
 
     if (newPassword.length < 8) {
       setError('Le mot de passe doit comporter au moins 8 caractères.')
+
       return
     }
 
     setLoading(true)
 
     try {
-      const res = await fetch('/api/auth/reset-password', {
+      const res = await apiFetch('/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, newPassword }),
       })
+
       const data = await res.json()
 
       if (!res.ok || !data.success) {
         setError(data.message || 'Impossible de réinitialiser le mot de passe.')
         setLoading(false)
+
         return
       }
 
@@ -56,7 +64,7 @@ export default function ResetPasswordForm() {
       setTimeout(() => {
         router.push('/login')
       }, 2500)
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la communication avec le serveur.')
       setLoading(false)
     }

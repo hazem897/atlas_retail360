@@ -1,64 +1,88 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-// Chemins publics accessibles sans authentification
+const API_URL = (process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api')
+  .replace(/\/+$/, '')
+
+const SESSION_COOKIE_NAME = process.env.SESSION_COOKIE_NAME || 'atlas_session'
+
 const PUBLIC_PATHS = [
   '/login',
   '/two-steps',
   '/forgot-password',
   '/reset-password',
-  '/api/auth/login',
-  '/api/auth/verify-otp',
-  '/api/auth/resend-otp',
-  '/api/auth/forgot-password',
-  '/api/auth/reset-password',
   '/_next',
   '/favicon.ico',
   '/images',
 ]
 
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl
-  const sessionCookie = request.cookies.get('atlas_session')?.value
+async function validateSession(token: string): Promise<boolean | null> {
+  try {
+    const response = await fetch(`${API_URL}/auth/me`, {
+      headers: { cookie: `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3000),
+    })
 
-  const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(path + '/'))
+    if (response.ok) return true
+    if (response.status === 401 || response.status === 404) return false
 
-  // 1. Si l'administrateur a déjà une session active et essaie d'ouvrir /login ou /two-steps
-  if (sessionCookie && (pathname === '/login' || pathname === '/two-steps')) {
-    return NextResponse.redirect(new URL('/dashboard/orders', request.url))
+    return null
+  } catch {
+    return null
   }
+}
 
-  // 2. Si la route est publique, autoriser l'accès
-  if (isPublic) {
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+
+  if (
+    isPublic &&
+    pathname !== '/login' &&
+    pathname !== '/two-steps'
+  ) {
     return NextResponse.next()
   }
 
-  // 3. Si aucun cookie de session valide n'est présent (Protection absolue de TOUTES les routes Dashboard et internes)
-  if (!sessionCookie) {
-    // Si c'est un appel API privé
-    if (pathname.startsWith('/api/')) {
-      return NextResponse.json(
-        { success: false, message: 'Accès non autorisé. Session administrateur requise.' },
-        { status: 401 }
-      )
-    }
+  const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value
+  const sessionState = sessionToken ? await validateSession(sessionToken) : false
 
-    // Redirection obligatoire vers la page Login
+  if (sessionState && (pathname === '/login' || pathname === '/two-steps')) {
+    return NextResponse.redirect(new URL('/home', request.url))
+  }
+
+  if (isPublic) {
+    const response = NextResponse.next()
+
+    if (sessionToken && sessionState === false) response.cookies.delete(SESSION_COOKIE_NAME)
+
+    return response
+  }
+
+  if (!sessionState) {
     const loginUrl = new URL('/login', request.url)
-    if (pathname !== '/' && pathname !== '/login') {
+
+    if (pathname !== '/' && sessionToken && sessionState === null) {
+      loginUrl.searchParams.set('error', 'backend-unavailable')
+    } else if (pathname !== '/') {
       loginUrl.searchParams.set('redirect', pathname)
     }
-    return NextResponse.redirect(loginUrl)
+
+    const response = NextResponse.redirect(loginUrl)
+
+    if (sessionToken && sessionState === false) response.cookies.delete(SESSION_COOKIE_NAME)
+
+    return response
+  }
+
+  if (pathname === '/') {
+    return NextResponse.redirect(new URL('/home', request.url))
   }
 
   return NextResponse.next()
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Intercepte toutes les requêtes sauf les fichiers statiques de Next.js et favicon
-     */
-    '/((?!_next/static|_next/image|favicon.ico).*)',
-  ],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 }

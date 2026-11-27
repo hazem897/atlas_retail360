@@ -1,9 +1,10 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+
 import LoginView from '@/views/pages/auth/login'
 
 export const metadata: Metadata = {
-  title: 'Connexion Administrateur | Atlas Retail 360',
-  description: 'Portail sécurisé d\'administration et de Business Intelligence - Atlas Retail 360',
+  title: 'Connexion | Atlas Retail 360',
+  description: 'Connectez-vous à votre espace Atlas Retail 360.',
 }
 
 export default function LoginPage() {

@@ -8,11 +8,6 @@ const nextConfig: NextConfig = {
   redirects: async () => {
     return [
       {
-        source: '/',
-        destination: '/login',
-        permanent: false,
-      },
-      {
         source: '/apps/users',
         destination: '/apps/users/list',
         permanent: true,

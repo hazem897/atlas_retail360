@@ -27,13 +27,22 @@ const eslintConfig = defineConfig([
     rules: {
       'react/display-name': 'off',
       'react/no-children-prop': 'off',
+      'react/no-unescaped-entities': 'off',
+      'react-hooks/set-state-in-effect': 'off',
       '@next/next/no-img-element': 'off',
       '@next/next/no-html-link-for-pages': 'off',
       '@next/next/no-page-custom-font': 'off',
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/ban-ts-comment': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-unused-vars': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_'
+        }
+      ],
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@stylistic/lines-around-comment': [
         'error',

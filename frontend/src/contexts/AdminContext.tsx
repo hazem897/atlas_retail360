@@ -2,6 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 
+import { apiFetch } from '@/lib/api'
+
 export interface AdminProfile {
   id: number
   name: string
@@ -10,6 +12,7 @@ export interface AdminProfile {
   email: string
   role: string
   avatarUrl?: string
+  zones?: Array<{ country: string; city: string | null }>
 }
 
 interface AdminContextType {
@@ -27,9 +30,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAdmin = useCallback(async () => {
     try {
-      const res = await fetch('/api/auth/me')
+      const res = await apiFetch('/auth/me')
+
       if (res.ok) {
         const data = await res.json()
+
         if (data.authenticated && data.admin) {
           setAdmin(data.admin)
         }
@@ -58,8 +63,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
 export function useAdmin() {
   const context = useContext(AdminContext)
+
   if (!context) {
     throw new Error('useAdmin must be used within an AdminProvider')
   }
+
   return context
 }

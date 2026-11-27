@@ -1,4 +1,5 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+
 import TwoStepsView from '@/views/pages/auth/two-steps'
 
 export const metadata: Metadata = {

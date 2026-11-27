@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
 import {
   Store,
   Package,
@@ -12,23 +13,23 @@ import {
   AlertTriangle,
   ArrowUpRight,
   ShieldCheck,
-  Building2,
-  Activity,
-  Layers,
-  Euro
+  Layers
 } from 'lucide-react'
+
+import { apiFetch } from '@/lib/api'
 
 export default function DashboardPage() {
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/analytics/dashboard')
+    apiFetch('/analytics/dashboard')
       .then((res) => res.json())
       .then((resData) => {
         if (resData.success) {
           setData(resData)
         }
+
         setLoading(false)
       })
       .catch((err) => {

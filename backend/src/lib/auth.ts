@@ -1,7 +1,18 @@
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import { randomInt } from 'node:crypto'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'atlas_retail_360_master_bi_secret_key_2026_secure_token'
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET
+
+  if (!secret) {
+    throw new Error('JWT_SECRET doit être défini dans backend/.env.')
+  }
+
+  return secret
+}
+
+const JWT_SECRET = getJwtSecret()
 
 export interface SessionUser {
   id: number
@@ -29,7 +40,7 @@ export async function verifyOtpHash(otp: string, hash: string): Promise<boolean>
 }
 
 export function generateOtp(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString()
+  return randomInt(100000, 1000000).toString()
 }
 
 export function signSessionToken(payload: SessionUser): string {
@@ -38,8 +49,18 @@ export function signSessionToken(payload: SessionUser): string {
 
 export function verifySessionToken(token: string): SessionUser | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as SessionUser
-  } catch (err) {
+    const payload = jwt.verify(token, JWT_SECRET)
+
+    if (typeof payload === 'string') return null
+
+    const { id, email, name, role } = payload
+
+    if (typeof id !== 'number' || typeof email !== 'string' || typeof name !== 'string' || typeof role !== 'string') {
+      return null
+    }
+
+    return { id, email, name, role }
+  } catch {
     return null
   }
 }

@@ -1,10 +1,13 @@
 'use client'
 
 import { Suspense } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
+import { KeyRound, Shield } from 'lucide-react'
+
 import Logo from '@/components/shared/Logo'
 import TwoStepsForm from '@/views/pages/auth/two-steps/two-steps-form'
-import { KeyRound, Shield } from 'lucide-react'
 
 function TwoStepsContent() {
   const searchParams = useSearchParams()

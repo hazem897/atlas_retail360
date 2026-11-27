@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+
 import Image from 'next/image'
-import { useAdmin } from '@/contexts/AdminContext'
-import AvatarCropModal from '@/components/shared/AvatarCropModal'
+
 import {
   User,
   Shield,
@@ -18,23 +18,21 @@ import {
   LogOut,
   History,
   Settings,
-  Bell,
-  Globe2,
   Calendar,
   ShieldCheck,
-  Check,
   Loader2,
-  RefreshCw,
   Camera,
   Trash2,
   Undo2,
-  BadgeCheck,
-  Sparkles,
-  Info
+  BadgeCheck
 } from 'lucide-react'
 
+import { apiFetch } from '@/lib/api'
+import { useAdmin } from '@/contexts/AdminContext'
+import AvatarCropModal from '@/components/shared/AvatarCropModal'
+
 export default function ProfilePage() {
-  const { admin: globalAdmin, refreshAdmin } = useAdmin()
+  const { refreshAdmin } = useAdmin()
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<'general' | 'security' | 'sessions' | 'history' | 'preferences'>('general')
@@ -76,15 +74,15 @@ export default function ProfilePage() {
   const [dateFormat, setDateFormat] = useState('DD/MM/YYYY')
   const [emailNotifications, setEmailNotifications] = useState(true)
   const [securityAlerts, setSecurityAlerts] = useState(true)
-  const [savingPrefs, setSavingPrefs] = useState(false)
 
   // États Sessions
   const [revokingSessions, setRevokingSessions] = useState(false)
 
   const loadProfile = async () => {
     try {
-      const res = await fetch('/api/admin/profile')
+      const res = await apiFetch('/admin/profile')
       const json = await res.json()
+
       if (json.success) {
         setData(json)
         const fName = json.admin.firstName || ''
@@ -109,6 +107,7 @@ export default function ProfilePage() {
         setEmailNotifications(json.admin.preferences?.emailNotifications ?? true)
         setSecurityAlerts(json.admin.preferences?.securityAlerts ?? true)
       }
+
       setLoading(false)
     } catch (err) {
       console.error(err)
@@ -141,15 +140,32 @@ export default function ProfilePage() {
 
   // Sauvegarde avancée de l'image recadrée depuis le modal
   const handleSaveCroppedImage = async (blob: Blob) => {
-    const formData = new FormData()
-    formData.append('file', blob, 'avatar_crop.jpg')
-
     try {
-      const res = await fetch('/api/admin/profile/upload-avatar', {
-        method: 'POST',
-        body: formData
+      const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+
+        reader.onerror = () => reject(reader.error || new Error('Lecture de l image impossible.'))
+
+        reader.onload = () => {
+          if (typeof reader.result !== 'string') {
+            reject(new Error('Format d image invalide.'))
+
+            return
+          }
+
+          resolve(reader.result.slice(reader.result.indexOf(',') + 1))
+        }
+
+        reader.readAsDataURL(blob)
       })
+
+      const res = await apiFetch('/admin/profile/upload-avatar', {
+        method: 'POST',
+        body: JSON.stringify({ mimeType: blob.type || 'image/jpeg', data })
+      })
+
       const json = await res.json()
+
       if (json.success) {
         setAvatarUrl(json.avatarUrl)
         setProfileMsg({
@@ -164,7 +180,7 @@ export default function ProfilePage() {
           text: json.message || 'Erreur lors du traitement de la photo.'
         })
       }
-    } catch (err) {
+    } catch {
       setProfileMsg({ type: 'error', text: 'Erreur réseau lors de l envoi.' })
     }
   }
@@ -175,7 +191,7 @@ export default function ProfilePage() {
     setAvatarUrl('')
 
     try {
-      const res = await fetch('/api/admin/profile', {
+      const res = await apiFetch('/admin/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -186,13 +202,15 @@ export default function ProfilePage() {
           preferences: { language, dateFormat, emailNotifications, securityAlerts }
         })
       })
+
       const json = await res.json()
+
       if (json.success) {
         setProfileMsg({ type: 'success', text: 'Photo de profil supprimée. Initiales rétablies.' })
         await loadProfile()
         await refreshAdmin()
       }
-    } catch (err) {
+    } catch {
       setProfileMsg({ type: 'error', text: 'Erreur lors de la suppression.' })
     }
   }
@@ -206,7 +224,7 @@ export default function ProfilePage() {
     setProfileMsg(null)
 
     try {
-      const res = await fetch('/api/admin/profile', {
+      const res = await apiFetch('/admin/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -222,7 +240,9 @@ export default function ProfilePage() {
           }
         })
       })
+
       const json = await res.json()
+
       if (json.success) {
         setProfileMsg({ type: 'success', text: 'Profil mis à jour avec succès.' })
         await loadProfile()
@@ -230,7 +250,7 @@ export default function ProfilePage() {
       } else {
         setProfileMsg({ type: 'error', text: json.message || 'Erreur lors de la sauvegarde.' })
       }
-    } catch (err) {
+    } catch {
       setProfileMsg({ type: 'error', text: 'Erreur réseau.' })
     } finally {
       setSavingProfile(false)
@@ -244,23 +264,27 @@ export default function ProfilePage() {
 
     if (newPassword !== confirmPassword) {
       setPasswordMsg({ type: 'error', text: 'Les deux nouveaux mots de passe ne correspondent pas.' })
+
       return
     }
 
     if (newPassword.length < 8) {
       setPasswordMsg({ type: 'error', text: 'Le mot de passe doit comporter au moins 8 caractères.' })
+
       return
     }
 
     setSavingPassword(true)
 
     try {
-      const res = await fetch('/api/admin/profile/change-password', {
+      const res = await apiFetch('/admin/profile/change-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPassword, newPassword })
       })
+
       const json = await res.json()
+
       if (json.success) {
         setPasswordMsg({ type: 'success', text: 'Mot de passe modifié avec succès.' })
         setCurrentPassword('')
@@ -270,7 +294,7 @@ export default function ProfilePage() {
       } else {
         setPasswordMsg({ type: 'error', text: json.message || 'Erreur de modification.' })
       }
-    } catch (err) {
+    } catch {
       setPasswordMsg({ type: 'error', text: 'Erreur réseau.' })
     } finally {
       setSavingPassword(false)
@@ -281,16 +305,18 @@ export default function ProfilePage() {
   const handleRevokeOtherSessions = async () => {
     if (!confirm('Voulez-vous vraiment déconnecter toutes les autres sessions actives ?')) return
     setRevokingSessions(true)
+
     try {
-      const res = await fetch('/api/admin/profile/revoke-sessions', { method: 'POST' })
+      const res = await apiFetch('/admin/profile/revoke-sessions', { method: 'POST' })
       const json = await res.json()
+
       if (json.success) {
         alert(json.message)
         loadProfile()
       } else {
         alert(json.message || 'Erreur')
       }
-    } catch (err) {
+    } catch {
       alert('Erreur réseau.')
     } finally {
       setRevokingSessions(false)
@@ -446,6 +472,7 @@ export default function ProfilePage() {
           ].map((tab) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
+
             return (
               <button
                 key={tab.id}

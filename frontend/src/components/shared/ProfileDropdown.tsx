@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { LogOut, User, ShieldCheck } from 'lucide-react'
+
+import { apiFetch } from '@/lib/api'
 import { useAdmin } from '@/contexts/AdminContext'
 import {
   DropdownMenu,
@@ -20,7 +22,7 @@ export default function ProfileDropdown() {
   const { admin } = useAdmin()
 
   const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' })
+    await apiFetch('/auth/logout', { method: 'POST' })
     router.push('/login')
     router.refresh()
   }
