@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { Loader2, AlertCircle, RefreshCw, CheckCircle2, ArrowRight } from 'lucide-react'
 
 import { apiFetch } from '@/lib/api'
+import { TAB_SESSION_KEY } from '@/lib/session'
 
 export default function TwoStepsForm() {
   const searchParams = useSearchParams()
@@ -67,6 +68,7 @@ export default function TwoStepsForm() {
         return
       }
 
+      window.sessionStorage.setItem(TAB_SESSION_KEY, 'true')
       window.location.replace('/home')
     } catch {
       setError('Erreur de validation du code OTP.')

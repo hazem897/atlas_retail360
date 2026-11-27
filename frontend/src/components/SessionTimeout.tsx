@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+
 import { usePathname, useRouter } from 'next/navigation'
 
 import { apiFetch } from '@/lib/api'
+import { TAB_SESSION_KEY } from '@/lib/session'
 
 const IDLE_TIMEOUT_MS = 15 * 60 * 1000
 const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'touchstart', 'scroll'] as const
@@ -16,10 +18,12 @@ export default function SessionTimeout() {
   useEffect(() => {
     if (pathname === '/login' || pathname === '/two-steps') {
       if (timerRef.current) clearTimeout(timerRef.current)
+
       return
     }
 
     const logout = async () => {
+      window.sessionStorage.removeItem(TAB_SESSION_KEY)
       await apiFetch('/auth/logout', { method: 'POST' }).catch(() => undefined)
       router.replace('/login')
       router.refresh()

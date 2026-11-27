@@ -37,6 +37,10 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))
 
+  if (pathname === '/') {
+    return NextResponse.next()
+  }
+
   if (
     isPublic &&
     pathname !== '/login' &&
@@ -74,10 +78,6 @@ export async function proxy(request: NextRequest) {
     if (sessionToken && sessionState === false) response.cookies.delete(SESSION_COOKIE_NAME)
 
     return response
-  }
-
-  if (pathname === '/') {
-    return NextResponse.redirect(new URL('/home', request.url))
   }
 
   return NextResponse.next()

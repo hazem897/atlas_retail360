@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { LogOut, User, ShieldCheck } from 'lucide-react'
 
 import { apiFetch } from '@/lib/api'
+import { TAB_SESSION_KEY } from '@/lib/session'
 import { useAdmin } from '@/contexts/AdminContext'
 import {
   DropdownMenu,
@@ -23,6 +24,7 @@ export default function ProfileDropdown() {
 
   const handleLogout = async () => {
     await apiFetch('/auth/logout', { method: 'POST' })
+    window.sessionStorage.removeItem(TAB_SESSION_KEY)
     router.push('/login')
     router.refresh()
   }
