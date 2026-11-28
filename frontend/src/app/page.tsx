@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react'
 
 import { useRouter } from 'next/navigation'
 
+import { useLocale } from '@/contexts/LocaleContext'
 import { apiFetch } from '@/lib/api'
 import { TAB_SESSION_KEY } from '@/lib/session'
 
 export default function RootPage() {
   const router = useRouter()
+  const { t } = useLocale()
   const [logoutFailed, setLogoutFailed] = useState(false)
 
   useEffect(() => {
@@ -43,17 +45,17 @@ export default function RootPage() {
   if (logoutFailed) {
     return (
       <main className='flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center'>
-        <p role='alert'>Impossible de fermer la session précédente. Vérifiez le serveur et réessayez.</p>
+        <p role='alert'>{t('Impossible de fermer la session précédente. Vérifiez le serveur et réessayez.')}</p>
         <button
           type='button'
           onClick={() => window.location.reload()}
           className='rounded-md bg-primary px-4 py-2 text-primary-foreground'
         >
-          Réessayer
+          {t('Réessayer')}
         </button>
       </main>
     )
   }
 
-  return <main className='min-h-svh' aria-label='Ouverture de la session' />
+  return <main className='min-h-svh' aria-label={t('Ouverture de la session')} />
 }

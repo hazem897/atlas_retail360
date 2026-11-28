@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useLocale } from '@/contexts/LocaleContext'
 
 interface ConnectedAccount {
   id: string
@@ -40,6 +41,7 @@ const initialAccounts: ConnectedAccount[] = [
 ]
 
 const ConnectedAccount = () => {
+  const { t } = useLocale()
   const [connectedAccounts, setConnectedAccounts] = useState<ConnectedAccount[]>(initialAccounts)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
@@ -81,8 +83,8 @@ const ConnectedAccount = () => {
     <div className='grid grid-cols-1 gap-10 lg:grid-cols-3'>
       {/* Vertical Tabs List */}
       <div className='flex flex-col'>
-        <h3 className='text-base font-semibold'>Connect Accounts</h3>
-        <p className='text-muted-foreground text-sm'>Manage your connected accounts.</p>
+        <h3 className='text-base font-semibold'>{t('Connect Accounts')}</h3>
+        <p className='text-muted-foreground text-sm'>{t('Manage your connected accounts.')}</p>
       </div>
 
       {/* Content */}
@@ -103,7 +105,7 @@ const ConnectedAccount = () => {
                 size='icon-xs'
                 variant='ghost'
                 className='text-primary bg-primary/10 size-5 shrink-0 rounded-md transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none'
-                aria-label={`Remove ${account.name}`}
+                aria-label={`${t('Remove')} ${account.name}`}
                 onClick={() => handleRemoveAccount(account.id)}
               >
                 <XIcon className='size-3' aria-hidden='true' />
@@ -123,36 +125,36 @@ const ConnectedAccount = () => {
               }
             >
               <PlusIcon className='size-4' />
-              Add App
+              {t('Add App')}
             </DialogTrigger>
 
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Connect New App</DialogTitle>
-                <DialogDescription>Add a new integration by providing the details below.</DialogDescription>
+                <DialogTitle>{t('Connect New App')}</DialogTitle>
+                <DialogDescription>{t('Add a new integration by providing the details below.')}</DialogDescription>
               </DialogHeader>
 
               <div className='grid gap-3 py-2'>
                 <div className='grid gap-1'>
-                  <Label>App Name</Label>
-                  <Input value={appName} onChange={e => setAppName(e.target.value)} placeholder='e.g., Zoom' />
+                  <Label>{t('App Name')}</Label>
+                  <Input value={appName} onChange={e => setAppName(e.target.value)} placeholder={t('e.g., Zoom')} />
                 </div>
 
                 <div className='grid gap-1'>
-                  <Label>App URL or Integration Key</Label>
+                  <Label>{t('App URL or Integration Key')}</Label>
                   <Input
                     value={appUrl}
                     onChange={e => setAppUrl(e.target.value)}
-                    placeholder='https://app.example.com or key_abc123'
+                    placeholder={t('https://app.example.com or key_abc123')}
                   />
                 </div>
 
                 <div className='grid gap-1'>
-                  <Label>Optional Description</Label>
+                  <Label>{t('Optional Description')}</Label>
                   <Input
                     value={description}
                     onChange={e => setDescription(e.target.value)}
-                    placeholder='Notes about this integration (optional)'
+                    placeholder={t('Notes about this integration (optional)')}
                   />
                 </div>
               </div>
@@ -165,17 +167,17 @@ const ConnectedAccount = () => {
                     setIsDialogOpen(false)
                   }}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </Button>
                 <Button onClick={handleConnect} disabled={!appName.trim() || !appUrl.trim()}>
-                  Connect
+                  {t('Connect')}
                 </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
         <p className='text-muted-foreground text-sm'>
-          Connected accounts allow you to integrate with third-party services for enhanced functionality.
+          {t('Connected accounts allow you to integrate with third-party services for enhanced functionality.')}
         </p>
       </div>
     </div>

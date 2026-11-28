@@ -29,8 +29,11 @@ import { useMailApp } from '@/hooks/use-mail-app'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const MailApp = () => {
+  const { t } = useLocale()
+
   // States
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
   const [mobileView, setMobileView] = useState<'list' | 'detail'>('list')
@@ -74,11 +77,13 @@ const MailApp = () => {
 
   const activeViewLabel = useMemo(() => {
     if (activeNavType === 'label' && activeLabel) {
-      return MAIL_LABEL_NAV_ITEMS.find(labelItem => labelItem.id === activeLabel)?.label ?? 'Mail'
+      const label = MAIL_LABEL_NAV_ITEMS.find(labelItem => labelItem.id === activeLabel)?.label ?? 'Mail'
+
+      return t(label)
     }
 
-    return statusNavItems.find(statusItem => statusItem.id === activeStatus)?.label ?? 'Mail'
-  }, [activeLabel, activeNavType, activeStatus, statusNavItems])
+    return t(statusNavItems.find(statusItem => statusItem.id === activeStatus)?.label ?? 'Mail')
+  }, [activeLabel, activeNavType, activeStatus, statusNavItems, t])
 
   // Vars
   const mailDisplayProps = {
@@ -103,7 +108,7 @@ const MailApp = () => {
               <div className='p-3'>
                 <Button className='w-full'>
                   <MailIcon className='mr-2 size-4' />
-                  Compose
+                  {t('Compose')}
                 </Button>
               </div>
               <Separator />
@@ -134,10 +139,10 @@ const MailApp = () => {
                   <h1 className='text-xl font-bold'>{activeViewLabel}</h1>
                   <TabsList className='bg-muted/60 ml-auto'>
                     <TabsTrigger value='all' className='font-normal'>
-                      All mail
+                      {t('All mail')}
                     </TabsTrigger>
                     <TabsTrigger value='unread' className='font-normal'>
-                      Unread{unreadCount > 0 ? ` (${unreadCount})` : ''}
+                      {t('Unread')}{unreadCount > 0 ? ` (${unreadCount})` : ''}
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -146,11 +151,11 @@ const MailApp = () => {
                   <InputGroup className='relative flex-1'>
                     <InputGroupAddon>
                       <SearchIcon className='size-4' />
-                      <span className='sr-only'>Search</span>
+                      <span className='sr-only'>{t('Search')}</span>
                     </InputGroupAddon>
                     <InputGroupInput
                       type='search'
-                      placeholder='Search mail'
+                      placeholder={t('Search mail')}
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                       className='[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none'
@@ -161,9 +166,9 @@ const MailApp = () => {
                       <ArrowDownUpIcon className='size-4' />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align='end'>
-                      <DropdownMenuItem>Default order</DropdownMenuItem>
-                      <DropdownMenuItem>Newest first</DropdownMenuItem>
-                      <DropdownMenuItem>Oldest first</DropdownMenuItem>
+                      <DropdownMenuItem>{t('Default order')}</DropdownMenuItem>
+                      <DropdownMenuItem>{t('Newest first')}</DropdownMenuItem>
+                      <DropdownMenuItem>{t('Oldest first')}</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -214,7 +219,7 @@ const MailApp = () => {
                       filterTab === 'all' ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted'
                     )}
                   >
-                    All
+                    {t('All')}
                   </button>
                   <button
                     type='button'
@@ -224,7 +229,7 @@ const MailApp = () => {
                       filterTab === 'unread' ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted'
                     )}
                   >
-                    Unread {unreadCount > 0 ? `(${unreadCount})` : ''}
+                    {t('Unread')} {unreadCount > 0 ? `(${unreadCount})` : ''}
                   </button>
                 </div>
               </div>
@@ -232,11 +237,11 @@ const MailApp = () => {
                 <InputGroup className='relative flex-1'>
                   <InputGroupAddon>
                     <SearchIcon className='size-4' />
-                    <span className='sr-only'>Search</span>
+                    <span className='sr-only'>{t('Search')}</span>
                   </InputGroupAddon>
                   <InputGroupInput
                     type='search'
-                    placeholder='Search mail'
+                    placeholder={t('Search mail')}
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
                     className='[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none'
@@ -247,9 +252,9 @@ const MailApp = () => {
                     <ArrowDownUpIcon className='size-4' />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align='end'>
-                    <DropdownMenuItem>Default order</DropdownMenuItem>
-                    <DropdownMenuItem>Newest first</DropdownMenuItem>
-                    <DropdownMenuItem>Oldest first</DropdownMenuItem>
+                    <DropdownMenuItem>{t('Default order')}</DropdownMenuItem>
+                    <DropdownMenuItem>{t('Newest first')}</DropdownMenuItem>
+                    <DropdownMenuItem>{t('Oldest first')}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -284,7 +289,7 @@ const MailApp = () => {
           <div className='border-border border-b p-3'>
             <Button className='w-full'>
               <MailIcon />
-              Compose
+              {t('Compose')}
             </Button>
           </div>
           <MailNav

@@ -15,8 +15,10 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const RegisterForm = () => {
+  const { t } = useLocale()
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
 
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false)
@@ -27,27 +29,27 @@ const RegisterForm = () => {
         {/* Username */}
         <Field className='gap-2'>
           <FieldLabel className='leading-5' htmlFor='username'>
-            Username*
+            {t('Username*')}
           </FieldLabel>
-          <Input type='text' id='username' placeholder='Enter your username' />
+          <Input type='text' id='username' placeholder={t('Enter your username')} />
         </Field>
         {/* Email */}
         <Field className='gap-2'>
           <FieldLabel className='leading-5' htmlFor='userEmail'>
-            Email address*
+            {t('Email address*')}
           </FieldLabel>
-          <Input type='email' id='userEmail' placeholder='Enter your email address' />
+          <Input type='email' id='userEmail' placeholder={t('Enter your email address')} />
         </Field>
         {/* Password */}
         <Field className='w-full gap-2'>
           <FieldLabel className='leading-5' htmlFor='password'>
-            Password*
+            {t('Password*')}
           </FieldLabel>
           <InputGroup>
             <InputGroupInput
               id='password'
               type={isPasswordVisible ? 'text' : 'password'}
-              placeholder='••••••••••••••••'
+              placeholder={t('••••••••••••••••')}
             />
             <InputGroupAddon align='inline-end' className='pr-1.5'>
               <Button
@@ -58,7 +60,7 @@ const RegisterForm = () => {
                 className='text-muted-foreground rounded-l-none hover:bg-transparent'
               >
                 {isPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
-                <span className='sr-only'>{isPasswordVisible ? 'Hide password' : 'Show password'}</span>
+                <span className='sr-only'>{t(isPasswordVisible ? 'Hide password' : 'Show password')}</span>
               </Button>
             </InputGroupAddon>
           </InputGroup>
@@ -66,13 +68,13 @@ const RegisterForm = () => {
         {/* Confirm Password */}
         <Field className='w-full gap-2'>
           <FieldLabel className='leading-5' htmlFor='confirmPassword'>
-            Confirm Password*
+            {t('Confirm Password*')}
           </FieldLabel>
           <InputGroup>
             <InputGroupInput
               id='confirmPassword'
               type={isConfirmPasswordVisible ? 'text' : 'password'}
-              placeholder='••••••••••••••••'
+              placeholder={t('••••••••••••••••')}
             />
             <InputGroupAddon align='inline-end' className='pr-1.5'>
               <Button
@@ -82,7 +84,7 @@ const RegisterForm = () => {
                 className='text-muted-foreground rounded-l-none hover:bg-transparent'
               >
                 {isConfirmPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
-                <span className='sr-only'>{isConfirmPasswordVisible ? 'Hide password' : 'Show password'}</span>
+                <span className='sr-only'>{t(isConfirmPasswordVisible ? 'Hide password' : 'Show password')}</span>
               </Button>
             </InputGroupAddon>
           </InputGroup>
@@ -91,12 +93,13 @@ const RegisterForm = () => {
         <Field orientation='horizontal' className='flex items-center gap-2'>
           <Checkbox id='privacyPolicy' />
           <FieldLabel htmlFor='privacyPolicy'>
-            <span className='text-muted-foreground'>I agree to</span> <Link href='#'>privacy policy & terms</Link>
+            <span className='text-muted-foreground'>{t('I agree to')}</span>{' '}
+            <Link href='#'>{t('privacy policy & terms')}</Link>
           </FieldLabel>
         </Field>
         <Field>
           <Button className='w-full' type='submit'>
-            Sign Up to Shadcn Studio
+            {t('Sign Up to Shadcn Studio')}
           </Button>
         </Field>
       </FieldGroup>

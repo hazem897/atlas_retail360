@@ -7,6 +7,8 @@ import { useMemo } from 'react'
 import { differenceInMinutes, format, getMinutes, isPast } from 'date-fns'
 
 // Type Imports
+import { enUS, fr } from 'date-fns/locale'
+
 import type { CalendarEvent } from '@/types/apps/calendar-types'
 
 // Util Imports
@@ -17,13 +19,14 @@ import {
   getMonthViewBleedClasses,
   getMonthViewEventPaddingClasses
 } from '@/utils/calendar-utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 // Using date-fns format with custom formatting:
 // 'h' - hours (1-12)
 // 'a' - am/pm
 // ':mm' - minutes with leading zero (only if the token 'mm' is present)
-const formatTimeWithOptionalMinutes = (date: Date) => {
-  return format(date, getMinutes(date) === 0 ? 'ha' : 'h:mma').toLowerCase()
+const formatTimeWithOptionalMinutes = (date: Date, locale: typeof enUS) => {
+  return format(date, getMinutes(date) === 0 ? 'ha' : 'h:mma', { locale }).toLowerCase()
 }
 
 interface EventWrapperProps {
@@ -97,6 +100,9 @@ export function EventItem({
   children,
   className
 }: EventItemProps) {
+  const { locale, t } = useLocale()
+  const dateLocale = locale === 'fr' ? fr : enUS
+
   const displayStart = useMemo(() => {
     return currentTime || new Date(event.start)
   }, [currentTime, event.start])
@@ -113,15 +119,15 @@ export function EventItem({
   }, [displayStart, displayEnd])
 
   const getEventTime = () => {
-    if (event.allDay) return 'All day'
+    if (event.allDay) return t('All day')
 
     // For short events (less than 45 minutes), only show start time
     if (durationMinutes < 45) {
-      return formatTimeWithOptionalMinutes(displayStart)
+      return format(displayStart, getMinutes(displayStart) === 0 ? 'ha' : 'h:mma', { locale: dateLocale }).toLowerCase()
     }
 
     // For longer events, show both start and end time
-    return `${formatTimeWithOptionalMinutes(displayStart)} - ${formatTimeWithOptionalMinutes(displayEnd)}`
+    return `${format(displayStart, getMinutes(displayStart) === 0 ? 'ha' : 'h:mma', { locale: dateLocale }).toLowerCase()} - ${format(displayEnd, getMinutes(displayEnd) === 0 ? 'ha' : 'h:mma', { locale: dateLocale }).toLowerCase()}`
   }
 
   if (view === 'month') {
@@ -131,7 +137,7 @@ export function EventItem({
         <span className='truncate'>
           {!event.allDay && (
             <span className='truncate font-normal opacity-70 sm:text-[11px]'>
-              {formatTimeWithOptionalMinutes(displayStart)}{' '}
+              {formatTimeWithOptionalMinutes(displayStart, dateLocale)}{' '}
             </span>
           )}
           {event.title}
@@ -179,7 +185,8 @@ export function EventItem({
     >
       {durationMinutes < 45 ? (
         <div className='truncate'>
-          {event.title} {showTime && <span className='opacity-70'>{formatTimeWithOptionalMinutes(displayStart)}</span>}
+          {event.title}{' '}
+          {showTime && <span className='opacity-70'>{formatTimeWithOptionalMinutes(displayStart, dateLocale)}</span>}
         </div>
       ) : (
         <>

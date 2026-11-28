@@ -1,11 +1,14 @@
+'use client'
+
 // Type Imports
 import type { ThreadMessage } from '@/types/apps/mail-types'
 
 // Component Imports
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
-// Config Imports
-import { formatMailDate, getInitialsFromName } from '@/configs/mailConfig'
+import { getInitialsFromName } from '@/configs/mailConfig'
+import { useLocale } from '@/contexts/LocaleContext'
+import { formatLocalizedMailDate } from '../format-mail-date'
 
 export const MailThreadMessage = ({
   message,
@@ -16,6 +19,8 @@ export const MailThreadMessage = ({
   avatar?: string
   variant?: 'card' | 'plain'
 }) => {
+  const { locale, t } = useLocale()
+
   // Props
 
   // Vars
@@ -29,7 +34,9 @@ export const MailThreadMessage = ({
         <div className='flex-1'>
           <div className='flex items-center justify-between gap-2'>
             <span className='text-sm font-semibold'>{message.from}</span>
-            <span className='text-muted-foreground shrink-0 text-xs'>{formatMailDate(message.date)}</span>
+            <span className='text-muted-foreground shrink-0 text-xs'>
+              {formatLocalizedMailDate(message.date, locale, t)}
+            </span>
           </div>
           <div className='text-muted-foreground text-xs'>{message.fromEmail}</div>
         </div>

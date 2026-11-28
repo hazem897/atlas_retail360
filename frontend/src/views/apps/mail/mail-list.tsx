@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import { InboxIcon } from 'lucide-react'
 
@@ -6,6 +8,7 @@ import type { Email } from '@/types/apps/mail-types'
 
 // Component Imports
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { useLocale } from '@/contexts/LocaleContext'
 import MailItem from './mail-item'
 
 interface MailListProps {
@@ -15,14 +18,14 @@ interface MailListProps {
 }
 
 const MailList = ({ emails, selectedEmailId, onEmailSelect }: MailListProps) => {
-  // Props
+  const { t } = useLocale()
 
   if (emails.length === 0) {
     return (
       <div className='text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 p-10 text-center'>
         <InboxIcon className='text-muted-foreground/40 size-9' />
-        <p className='text-foreground text-sm font-medium'>No messages</p>
-        <p className='text-xs'>This folder is empty.</p>
+        <p className='text-foreground text-sm font-medium'>{t('No messages')}</p>
+        <p className='text-xs'>{t('This folder is empty.')}</p>
       </div>
     )
   }

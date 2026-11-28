@@ -1,3 +1,5 @@
+'use client'
+
 // Next Imports
 import Link from 'next/link'
 
@@ -9,17 +11,20 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const DangerZone = () => {
+  const { t } = useLocale()
+
   return (
     <div className='grid grid-cols-1 gap-10 lg:grid-cols-3'>
       {/* Vertical Tabs List */}
       <div className='flex flex-col space-y-1'>
-        <h3 className='text-base font-semibold'>Danger zone</h3>
+        <h3 className='text-base font-semibold'>{t('Danger zone')}</h3>
         <p className='text-muted-foreground text-sm'>
-          Manage general workspace. Contact system admin for more information{' '}
+          {t('Manage general workspace. Contact system admin for more information')}{' '}
           <Link href='#' className='text-card-foreground font-medium hover:underline'>
-            Learn more
+            {t('Learn more')}
           </Link>
         </p>
       </div>
@@ -30,9 +35,9 @@ const DangerZone = () => {
           <CardContent>
             <div className='flex justify-between gap-4 max-lg:flex-col lg:items-center'>
               <div className='space-y-1'>
-                <h3 className='text-sm font-medium'>Leave workspace</h3>
+                <h3 className='text-sm font-medium'>{t('Leave workspace')}</h3>
                 <p className='text-muted-foreground text-sm'>
-                  Revoke your access to this team. Other people you have added to the workspace will remain.
+                  {t('Revoke your access to this team. Other people you have added to the workspace will remain.')}
                 </p>
               </div>
               <Dialog>
@@ -45,18 +50,18 @@ const DangerZone = () => {
                   }
                 >
                   <Trash2Icon />
-                  Leave
+                  {t('Leave')}
                 </DialogTrigger>
                 <DialogContent className='sm:max-w-md'>
                   <DialogHeader className='space-y-2'>
-                    <DialogTitle>Leave workspace</DialogTitle>
+                    <DialogTitle>{t('Leave workspace')}</DialogTitle>
                     <div className='text-muted-foreground text-sm'>
-                      Revoke your access to this team. Other people you have added to the workspace will remain.
+                      {t('Revoke your access to this team. Other people you have added to the workspace will remain.')}
                     </div>
                   </DialogHeader>
                   <div className='flex flex-col-reverse gap-4 sm:flex-row sm:justify-end'>
-                    <DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
-                    <DialogClose render={<Button variant='destructive' />}>Leave</DialogClose>
+                    <DialogClose render={<Button variant='outline' />}>{t('Cancel')}</DialogClose>
+                    <DialogClose render={<Button variant='destructive' />}>{t('Leave')}</DialogClose>
                   </div>
                 </DialogContent>
               </Dialog>
@@ -67,9 +72,9 @@ const DangerZone = () => {
           <CardContent>
             <div className='flex justify-between gap-4 max-lg:flex-col lg:items-center'>
               <div className='space-y-1'>
-                <h3 className='text-sm font-medium'>Delete workspace</h3>
+                <h3 className='text-sm font-medium'>{t('Delete workspace')}</h3>
                 <p className='text-muted-foreground text-sm'>
-                  Delete your workspace permanently. This action will remove all data and cannot be undone.
+                  {t('Delete your workspace permanently. This action will remove all data and cannot be undone.')}
                 </p>
               </div>
               <Button
@@ -78,12 +83,12 @@ const DangerZone = () => {
                 disabled
               >
                 <Trash2Icon />
-                Delete workspace
+                {t('Delete workspace')}
               </Button>
             </div>
             <Separator className='my-4' />
             <p className='text-muted-foreground text-sm'>
-              You cannot delete the workspace because you are not the system admin.
+              {t('You cannot delete the workspace because you are not the system admin.')}
             </p>
           </CardContent>
         </Card>

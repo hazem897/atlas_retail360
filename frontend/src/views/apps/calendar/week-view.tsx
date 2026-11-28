@@ -22,6 +22,8 @@ import {
 } from 'date-fns'
 
 // Type Imports
+import { enUS, fr } from 'date-fns/locale'
+
 import type { CalendarEvent } from '@/types/apps/calendar-types'
 
 // Hook Imports
@@ -37,6 +39,7 @@ import { isMultiDayEvent } from '@/utils/calendar-utils'
 
 // Data Imports
 import { EndHour, StartHour, WeekCellsHeight } from '@/assets/data/constants'
+import { useLocale } from '@/contexts/LocaleContext'
 
 interface WeekViewProps {
   currentDate: Date
@@ -55,6 +58,9 @@ interface PositionedEvent {
 }
 
 export function WeekView({ currentDate, events, onEventSelect, onEventCreate }: WeekViewProps) {
+  const { locale, t } = useLocale()
+  const dateLocale = locale === 'fr' ? fr : enUS
+
   const days = useMemo(() => {
     const weekStart = startOfWeek(currentDate, { weekStartsOn: 0 })
     const weekEnd = endOfWeek(currentDate, { weekStartsOn: 0 })
@@ -216,7 +222,7 @@ export function WeekView({ currentDate, events, onEventSelect, onEventCreate }: 
     <div data-slot='week-view' className='flex h-full flex-col'>
       <div className='bg-background/80 border-border/70 sticky top-0 z-30 grid grid-cols-8 border-b backdrop-blur-md'>
         <div className='text-muted-foreground/70 py-2 text-center text-sm'>
-          <span className='max-[479px]:sr-only'>{format(new Date(), 'O')}</span>
+          <span className='max-[479px]:sr-only'>{format(new Date(), 'O', { locale: dateLocale })}</span>
         </div>
         {days.map(day => (
           <div
@@ -225,9 +231,9 @@ export function WeekView({ currentDate, events, onEventSelect, onEventCreate }: 
             data-today={isToday(day) || undefined}
           >
             <span className='sm:hidden' aria-hidden='true'>
-              {format(day, 'E')[0]} {format(day, 'd')}
+              {format(day, 'E', { locale: dateLocale })[0]} {format(day, 'd', { locale: dateLocale })}
             </span>
-            <span className='max-sm:hidden'>{format(day, 'EEE dd')}</span>
+            <span className='max-sm:hidden'>{format(day, 'EEE dd', { locale: dateLocale })}</span>
           </div>
         ))}
       </div>
@@ -237,7 +243,7 @@ export function WeekView({ currentDate, events, onEventSelect, onEventCreate }: 
           <div className='grid grid-cols-8'>
             <div className='border-border/70 relative border-r'>
               <span className='text-muted-foreground/70 absolute bottom-0 left-0 h-6 w-16 max-w-full pe-2 text-right text-[10px] sm:pe-4 sm:text-xs'>
-                All day
+                {t('All day')}
               </span>
             </div>
             {days.map((day, dayIndex) => {
@@ -297,7 +303,7 @@ export function WeekView({ currentDate, events, onEventSelect, onEventCreate }: 
             >
               {index > 0 && (
                 <span className='bg-background text-muted-foreground/70 absolute -top-3 left-0 flex h-6 w-16 max-w-full items-center justify-end pe-2 text-[10px] sm:pe-4 sm:text-xs'>
-                  {format(hour, 'h a')}
+                  {format(hour, 'h a', { locale: dateLocale })}
                 </span>
               )}
             </div>

@@ -27,11 +27,15 @@ import {
   BadgeCheck
 } from 'lucide-react'
 
+import { useLocale } from '@/contexts/LocaleContext'
+
 import { apiFetch } from '@/lib/api'
 import { useAdmin } from '@/contexts/AdminContext'
 import AvatarCropModal from '@/components/shared/AvatarCropModal'
 
 export default function ProfilePage() {
+  const { t, locale } = useLocale()
+  const formattingLocale = locale === 'fr' ? 'fr-FR' : 'en-GB'
   const { refreshAdmin } = useAdmin()
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -144,11 +148,11 @@ export default function ProfilePage() {
       const data = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader()
 
-        reader.onerror = () => reject(reader.error || new Error('Lecture de l image impossible.'))
+        reader.onerror = () => reject(reader.error || new Error(t("Lecture de l image impossible.")))
 
         reader.onload = () => {
           if (typeof reader.result !== 'string') {
-            reject(new Error('Format d image invalide.'))
+            reject(new Error(t("Format d image invalide.")))
 
             return
           }
@@ -170,24 +174,24 @@ export default function ProfilePage() {
         setAvatarUrl(json.avatarUrl)
         setProfileMsg({
           type: 'success',
-          text: 'Photo de profil ajustée et enregistrée avec succès.'
+          text: t('Photo de profil ajustée et enregistrée avec succès.')
         })
         await loadProfile()
         await refreshAdmin()
       } else {
         setProfileMsg({
           type: 'error',
-          text: json.message || 'Erreur lors du traitement de la photo.'
+          text: json.message || t('Erreur lors du traitement de la photo.')
         })
       }
     } catch {
-      setProfileMsg({ type: 'error', text: 'Erreur réseau lors de l envoi.' })
+      setProfileMsg({ type: 'error', text: t('Erreur réseau lors de l envoi.') })
     }
   }
 
   // Supprimer la photo de profil (retour aux initiales HA)
   const handleDeleteAvatar = async () => {
-    if (!confirm('Voulez-vous vraiment supprimer votre photo de profil ?')) return
+    if (!confirm(t('Voulez-vous vraiment supprimer votre photo de profil ?'))) return
     setAvatarUrl('')
 
     try {
@@ -206,12 +210,12 @@ export default function ProfilePage() {
       const json = await res.json()
 
       if (json.success) {
-        setProfileMsg({ type: 'success', text: 'Photo de profil supprimée. Initiales rétablies.' })
+        setProfileMsg({ type: 'success', text: t('Photo de profil supprimée. Initiales rétablies.') })
         await loadProfile()
         await refreshAdmin()
       }
     } catch {
-      setProfileMsg({ type: 'error', text: 'Erreur lors de la suppression.' })
+      setProfileMsg({ type: 'error', text: t('Erreur lors de la suppression.') })
     }
   }
 
@@ -244,14 +248,14 @@ export default function ProfilePage() {
       const json = await res.json()
 
       if (json.success) {
-        setProfileMsg({ type: 'success', text: 'Profil mis à jour avec succès.' })
+        setProfileMsg({ type: 'success', text: t('Profil mis à jour avec succès.') })
         await loadProfile()
         await refreshAdmin()
       } else {
-        setProfileMsg({ type: 'error', text: json.message || 'Erreur lors de la sauvegarde.' })
+        setProfileMsg({ type: 'error', text: json.message || t('Erreur lors de la sauvegarde.') })
       }
     } catch {
-      setProfileMsg({ type: 'error', text: 'Erreur réseau.' })
+      setProfileMsg({ type: 'error', text: t('Erreur réseau.') })
     } finally {
       setSavingProfile(false)
     }
@@ -263,13 +267,13 @@ export default function ProfilePage() {
     setPasswordMsg(null)
 
     if (newPassword !== confirmPassword) {
-      setPasswordMsg({ type: 'error', text: 'Les deux nouveaux mots de passe ne correspondent pas.' })
+      setPasswordMsg({ type: 'error', text: t('Les deux nouveaux mots de passe ne correspondent pas.') })
 
       return
     }
 
     if (newPassword.length < 8) {
-      setPasswordMsg({ type: 'error', text: 'Le mot de passe doit comporter au moins 8 caractères.' })
+      setPasswordMsg({ type: 'error', text: t('Le mot de passe doit comporter au moins 8 caractères.') })
 
       return
     }
@@ -286,16 +290,16 @@ export default function ProfilePage() {
       const json = await res.json()
 
       if (json.success) {
-        setPasswordMsg({ type: 'success', text: 'Mot de passe modifié avec succès.' })
+        setPasswordMsg({ type: 'success', text: t('Mot de passe modifié avec succès.') })
         setCurrentPassword('')
         setNewPassword('')
         setConfirmPassword('')
         loadProfile()
       } else {
-        setPasswordMsg({ type: 'error', text: json.message || 'Erreur de modification.' })
+        setPasswordMsg({ type: 'error', text: json.message || t('Erreur de modification.') })
       }
     } catch {
-      setPasswordMsg({ type: 'error', text: 'Erreur réseau.' })
+      setPasswordMsg({ type: 'error', text: t('Erreur réseau.') })
     } finally {
       setSavingPassword(false)
     }
@@ -303,7 +307,7 @@ export default function ProfilePage() {
 
   // 3. Révocation des autres sessions
   const handleRevokeOtherSessions = async () => {
-    if (!confirm('Voulez-vous vraiment déconnecter toutes les autres sessions actives ?')) return
+    if (!confirm(t('Voulez-vous vraiment déconnecter toutes les autres sessions actives ?'))) return
     setRevokingSessions(true)
 
     try {
@@ -314,10 +318,10 @@ export default function ProfilePage() {
         alert(json.message)
         loadProfile()
       } else {
-        alert(json.message || 'Erreur')
+        alert(json.message || t('Erreur'))
       }
     } catch {
-      alert('Erreur réseau.')
+      alert(t('Erreur réseau.'))
     } finally {
       setRevokingSessions(false)
     }
@@ -328,7 +332,7 @@ export default function ProfilePage() {
       <div className='flex h-96 items-center justify-center'>
         <div className='flex flex-col items-center gap-3'>
           <Loader2 className='size-10 animate-spin text-[#0D9488]' />
-          <p className='text-sm font-semibold text-[#12304A]'>Chargement du profil sécurisé...</p>
+          <p className='text-sm font-semibold text-[#12304A]'>{t("Chargement du profil sécurisé...")}</p>
         </div>
       </div>
     )
@@ -355,16 +359,16 @@ export default function ProfilePage() {
       <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
         <div>
           <h1 className='text-2xl md:text-3xl font-extrabold tracking-tight text-[#12304A]'>
-            Profil Administrateur & Sécurité
+            {t('Profil Administrateur & Sécurité')}
           </h1>
           <p className='text-sm text-slate-500'>
-            Pilotage des identités, authentification 2FA, sessions et conformité d'accès.
+            {t("Pilotage des identités, authentification 2FA, sessions et conformité d'accès.")}
           </p>
         </div>
         <div className='flex items-center gap-2.5'>
           <span className='inline-flex items-center gap-1.5 rounded-full bg-[#0D9488]/10 border border-[#0D9488]/30 px-3.5 py-1 text-xs font-bold text-[#0D9488] shadow-sm'>
             <ShieldCheck className='size-3.5' />
-            <span>2FA OTP Gmail Actif</span>
+            <span>{t("2FA OTP Gmail Actif")}</span>
           </span>
           <span className='rounded-full bg-[#12304A] px-3.5 py-1 text-xs font-bold text-white shadow-sm'>
             {admin?.role || 'SUPER_ADMIN'}
@@ -403,7 +407,7 @@ export default function ProfilePage() {
                 setIsCropModalOpen(true)
               }}
               className='absolute bottom-0 right-0 flex size-9 items-center justify-center rounded-full bg-[#0D9488] text-white shadow-lg hover:bg-[#0B7A70] hover:scale-110 active:scale-95 transition-all cursor-pointer ring-3 ring-white'
-              title='Recadrer, zoomer ou changer la photo'
+              title={t("Recadrer, zoomer ou changer la photo")}
             >
               <Camera className='size-4' />
             </button>
@@ -416,10 +420,10 @@ export default function ProfilePage() {
                 {fullName}
               </h2>
               <span className='rounded-md bg-[#12304A]/10 px-2.5 py-0.5 font-mono text-xs font-extrabold text-[#12304A]'>
-                ID #{admin?.id}
+                {t('ID #')}{admin?.id?.toLocaleString(formattingLocale)}
               </span>
               <span className='inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800'>
-                <BadgeCheck className='size-3.5' /> Compte Actif
+                <BadgeCheck className='size-3.5' /> {t("Compte Actif")}
               </span>
             </div>
 
@@ -428,12 +432,12 @@ export default function ProfilePage() {
             <div className='flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-2 text-xs text-slate-500'>
               <span className='flex items-center gap-1.5'>
                 <Calendar className='size-4 text-[#0D9488]' />
-                <span>Membre depuis le <strong>{new Date(admin?.createdAt).toLocaleDateString('fr-FR')}</strong></span>
+                <span>{t("Membre depuis le")} <strong>{new Date(admin?.createdAt).toLocaleDateString(formattingLocale)}</strong></span>
               </span>
               <span>•</span>
               <span className='flex items-center gap-1.5'>
                 <Clock className='size-4 text-[#F59E0B]' />
-                <span>Mot de passe mis à jour le <strong>{new Date(admin?.passwordChangedAt).toLocaleDateString('fr-FR')}</strong></span>
+                <span>{t("Mot de passe mis à jour le")} <strong>{new Date(admin?.passwordChangedAt).toLocaleDateString(formattingLocale)}</strong></span>
               </span>
             </div>
           </div>
@@ -446,7 +450,7 @@ export default function ProfilePage() {
               className='inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#12304A] hover:bg-slate-100 transition-colors cursor-pointer shadow-xs'
             >
               <Camera className='size-3.5 text-[#0D9488]' />
-              <span>Ajuster la photo</span>
+              <span>{t("Ajuster la photo")}</span>
             </button>
             {avatarUrl && (
               <button
@@ -455,7 +459,7 @@ export default function ProfilePage() {
                 className='inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:text-rose-800 hover:underline transition-colors cursor-pointer px-2 py-1'
               >
                 <Trash2 className='size-3' />
-                <span>Supprimer la photo</span>
+                <span>{t("Supprimer la photo")}</span>
               </button>
             )}
           </div>
@@ -464,11 +468,11 @@ export default function ProfilePage() {
         {/* ONGLETS NAVIGATION SAAS PROFESSIONNELLE */}
         <div className='mt-8 flex flex-wrap border-b border-slate-200 gap-2 sm:gap-4'>
           {[
-            { id: 'general', label: 'Informations Générales', icon: User },
-            { id: 'security', label: 'Sécurité & 2FA', icon: Shield },
-            { id: 'sessions', label: `Sessions Actives (${sessions.length})`, icon: Laptop },
-            { id: 'history', label: 'Historique & Journaux', icon: History },
-            { id: 'preferences', label: 'Préférences & Affichage', icon: Settings }
+            { id: 'general', label: t('Informations Générales'), icon: User },
+            { id: 'security', label: t('Sécurité & 2FA'), icon: Shield },
+            { id: 'sessions', label: `${t('Sessions Actives (')}${sessions.length.toLocaleString(formattingLocale)})`, icon: Laptop },
+            { id: 'history', label: t('Historique & Journaux'), icon: History },
+            { id: 'preferences', label: t('Préférences & Affichage'), icon: Settings }
           ].map((tab) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
@@ -497,14 +501,14 @@ export default function ProfilePage() {
           <div className='rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm'>
             <div className='flex items-center justify-between mb-6 pb-4 border-b border-slate-100'>
               <div>
-                <h3 className='text-xl font-bold text-[#12304A]'>Modifier les coordonnées</h3>
+                <h3 className='text-xl font-bold text-[#12304A]'>{t("Modifier les coordonnées")}</h3>
                 <p className='text-xs text-slate-500 mt-0.5'>
-                  Mettez à jour vos informations personnelles visibles dans l'interface de gestion.
+                  {t("Mettez à jour vos informations personnelles visibles dans l'interface de gestion.")}
                 </p>
               </div>
               {isProfileChanged && (
                 <span className='rounded-full bg-amber-100 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-800 animate-pulse'>
-                  ● Modifications non enregistrées
+                  {t("● Modifications non enregistrées")}
                 </span>
               )}
             </div>
@@ -530,28 +534,28 @@ export default function ProfilePage() {
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-5'>
                 <div>
                   <label className='block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5'>
-                    Prénom
+                    {t("Prénom")}
                   </label>
                   <input
                     type='text'
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     required
-                    placeholder='Ex: Hazem'
+                    placeholder={t("Ex: Hazem")}
                     className='w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-900 focus:border-[#0D9488] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0D9488]/10 transition-all'
                   />
                 </div>
 
                 <div>
                   <label className='block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5'>
-                    Nom de Famille
+                    {t("Nom de Famille")}
                   </label>
                   <input
                     type='text'
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     required
-                    placeholder='Ex: KHALED'
+                    placeholder={t("Ex: KHALED")}
                     className='w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-900 focus:border-[#0D9488] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0D9488]/10 transition-all'
                   />
                 </div>
@@ -560,7 +564,7 @@ export default function ProfilePage() {
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-5'>
                 <div>
                   <label className='block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5'>
-                    Adresse Email (Vérifiée pour OTP)
+                    {t("Adresse Email (Vérifiée pour OTP)")}
                   </label>
                   <input
                     type='email'
@@ -569,13 +573,13 @@ export default function ProfilePage() {
                     className='w-full rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium text-slate-500 cursor-not-allowed'
                   />
                   <span className='mt-1.5 inline-flex items-center gap-1 text-[11px] text-emerald-700 font-semibold'>
-                    <BadgeCheck className='size-3.5' /> Validé par 2FA Gmail
+                    <BadgeCheck className='size-3.5' /> {t("Validé par 2FA Gmail")}
                   </span>
                 </div>
 
                 <div>
                   <label className='block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5'>
-                    Téléphone Professionnel
+                    {t("Téléphone Professionnel")}
                   </label>
                   <input
                     type='text'
@@ -585,7 +589,7 @@ export default function ProfilePage() {
                     className='w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-900 focus:border-[#0D9488] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0D9488]/10 transition-all font-mono'
                   />
                   <span className='mt-1.5 block text-[11px] text-slate-400'>
-                    Numéro de contact professionnel pour les alertes de gestion
+                    {t("Numéro de contact professionnel pour les alertes de gestion")}
                   </span>
                 </div>
               </div>
@@ -595,10 +599,10 @@ export default function ProfilePage() {
                 <div className='flex items-center justify-between'>
                   <div>
                     <label className='block text-xs font-bold uppercase tracking-wider text-slate-700'>
-                      Éditeur de Photo de Profil
+                      {t("Éditeur de Photo de Profil")}
                     </label>
                     <p className='text-xs text-slate-500 mt-0.5'>
-                      Zoomer, dézoomer (jusqu'à 15%), centrer le visage et déplacer pour ajuster votre avatar.
+                      {t("Zoomer, dézoomer (jusqu'à 15%), centrer le visage et déplacer pour ajuster votre avatar.")}
                     </p>
                   </div>
                 </div>
@@ -609,7 +613,7 @@ export default function ProfilePage() {
                     className='inline-flex items-center gap-2 rounded-xl bg-[#12304A] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0B1E2E] transition-all cursor-pointer'
                   >
                     <Camera className='size-4 text-[#0D9488]' />
-                    <span>Ouvrir l'éditeur (Zoom, Déplacement & Recadrage)</span>
+                    <span>{t("Ouvrir l'éditeur (Zoom, Déplacement & Recadrage)")}</span>
                   </button>
 
                   {avatarUrl && (
@@ -618,7 +622,7 @@ export default function ProfilePage() {
                       onClick={handleDeleteAvatar}
                       className='text-xs font-semibold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer'
                     >
-                      Supprimer la photo actuelle
+                      {t("Supprimer la photo actuelle")}
                     </button>
                   )}
                 </div>
@@ -633,7 +637,7 @@ export default function ProfilePage() {
                   className='inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
                 >
                   <Undo2 className='size-3.5' />
-                  <span>Annuler</span>
+                  <span>{t("Annuler")}</span>
                 </button>
 
                 <button
@@ -644,12 +648,12 @@ export default function ProfilePage() {
                   {savingProfile ? (
                     <>
                       <Loader2 className='size-4 animate-spin' />
-                      <span>Enregistrement...</span>
+                      <span>{t("Enregistrement...")}</span>
                     </>
                   ) : (
                     <>
                       <Save className='size-4' />
-                      <span>Enregistrer les modifications</span>
+                      <span>{t("Enregistrer les modifications")}</span>
                     </>
                   )}
                 </button>
@@ -670,40 +674,40 @@ export default function ProfilePage() {
                   <Smartphone className='size-6' />
                 </div>
                 <div>
-                  <h3 className='text-base font-bold text-[#12304A]'>Double Authentification (2FA)</h3>
-                  <p className='text-xs text-slate-500'>Vérification par code OTP envoyé par mail</p>
+                  <h3 className='text-base font-bold text-[#12304A]'>{t("Double Authentification (2FA)")}</h3>
+                  <p className='text-xs text-slate-500'>{t("Vérification par code OTP envoyé par mail")}</p>
                 </div>
               </div>
               <span className='rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800'>
-                ACTIF (Obligatoire)
+                {t("ACTIF (Obligatoire)")}
               </span>
             </div>
 
             <div className='rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs text-slate-600 leading-relaxed'>
               <div className='flex items-center justify-between font-semibold text-[#12304A]'>
-                <span>Méthode de vérification :</span>
-                <span className='font-mono text-[#0D9488]'>Gmail SMTP Sécurisé</span>
+                <span>{t("Méthode de vérification :")}</span>
+                <span className='font-mono text-[#0D9488]'>{t("Gmail SMTP Sécurisé")}</span>
               </div>
               <div className='flex items-center justify-between font-semibold text-[#12304A]'>
-                <span>Adresse de réception :</span>
+                <span>{t("Adresse de réception :")}</span>
                 <span className='font-mono'>{admin?.email}</span>
               </div>
               <div className='flex items-center justify-between font-semibold text-[#12304A]'>
-                <span>Durée de validité du code :</span>
-                <span className='font-bold text-[#F59E0B]'>1 minute 30 secondes (90s)</span>
+                <span>{t("Durée de validité du code :")}</span>
+                <span className='font-bold text-[#F59E0B]'>{t("1 minute 30 secondes (90s)")}</span>
               </div>
               <div className='flex items-center justify-between font-semibold text-[#12304A]'>
-                <span>Chiffrement des codes :</span>
-                <span className='font-mono'>Bcrypt Salt 10</span>
+                <span>{t("Chiffrement des codes :")}</span>
+                <span className='font-mono'>{t('Bcrypt Salt 10')}</span>
               </div>
             </div>
 
             <div className='rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3 text-xs text-amber-900'>
               <AlertCircle className='size-5 text-amber-600 shrink-0 mt-0.5' />
               <div>
-                <p className='font-bold'>Politique de sécurité stricte</p>
+                <p className='font-bold'>{t("Politique de sécurité stricte")}</p>
                 <p className='text-[11px] mt-0.5 text-amber-800'>
-                  La double authentification est obligatoire pour tous les administrateurs d'Atlas Retail 360 afin de protéger les données confidentielles de la chaîne retail.
+                  {t("La double authentification est obligatoire pour tous les administrateurs d'Atlas Retail 360 afin de protéger les données confidentielles de la chaîne retail.")}
                 </p>
               </div>
             </div>
@@ -716,8 +720,8 @@ export default function ProfilePage() {
                 <Lock className='size-6' />
               </div>
               <div>
-                <h3 className='text-base font-bold text-[#12304A]'>Modifier le Mot de Passe</h3>
-                <p className='text-xs text-slate-500'>Chiffrement sécurisé Bcrypt Salt 12</p>
+                <h3 className='text-base font-bold text-[#12304A]'>{t("Modifier le Mot de Passe")}</h3>
+                <p className='text-xs text-slate-500'>{t("Chiffrement sécurisé Bcrypt Salt 12")}</p>
               </div>
             </div>
 
@@ -741,7 +745,7 @@ export default function ProfilePage() {
             <form onSubmit={handleChangePassword} className='space-y-3.5'>
               <div>
                 <label className='block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1'>
-                  Mot de passe actuel
+                  {t("Mot de passe actuel")}
                 </label>
                 <input
                   type='password'
@@ -754,7 +758,7 @@ export default function ProfilePage() {
 
               <div>
                 <label className='block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1'>
-                  Nouveau mot de passe (min 8 caractères)
+                  {t("Nouveau mot de passe (min 8 caractères)")}
                 </label>
                 <input
                   type='password'
@@ -768,7 +772,7 @@ export default function ProfilePage() {
 
               <div>
                 <label className='block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1'>
-                  Confirmer le nouveau mot de passe
+                  {t("Confirmer le nouveau mot de passe")}
                 </label>
                 <input
                   type='password'
@@ -788,12 +792,12 @@ export default function ProfilePage() {
                   {savingPassword ? (
                     <>
                       <Loader2 className='size-3.5 animate-spin' />
-                      <span>Mise à jour...</span>
+                      <span>{t("Mise à jour...")}</span>
                     </>
                   ) : (
                     <>
                       <Key className='size-3.5' />
-                      <span>Mettre à jour le mot de passe</span>
+                      <span>{t("Mettre à jour le mot de passe")}</span>
                     </>
                   )}
                 </button>
@@ -808,9 +812,9 @@ export default function ProfilePage() {
         <div className='space-y-6 animate-in fade-in duration-300'>
           <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
             <div>
-              <h3 className='text-lg font-bold text-[#12304A]'>Sessions et Appareils Connectés</h3>
+              <h3 className='text-lg font-bold text-[#12304A]'>{t("Sessions et Appareils Connectés")}</h3>
               <p className='text-xs text-slate-500'>
-                Gérez les appareils autorisés et révoquez les sessions suspectes ou anciennes.
+                {t("Gérez les appareils autorisés et révoquez les sessions suspectes ou anciennes.")}
               </p>
             </div>
             {sessions.length > 1 && (
@@ -820,7 +824,7 @@ export default function ProfilePage() {
                 className='inline-flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer'
               >
                 <LogOut className='size-4' />
-                <span>Déconnecter toutes les autres sessions</span>
+                <span>{t("Déconnecter toutes les autres sessions")}</span>
               </button>
             )}
           </div>
@@ -855,14 +859,14 @@ export default function ProfilePage() {
                   </div>
                   {session.isCurrent && (
                     <span className='rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800'>
-                      Session Actuelle
+                      {t("Session Actuelle")}
                     </span>
                   )}
                 </div>
 
                 <div className='mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500'>
-                  <span>Connecté : {new Date(session.createdAt).toLocaleDateString('fr-FR')}</span>
-                  <span>Activité : {new Date(session.lastActivity).toLocaleTimeString('fr-FR')}</span>
+                    <span>{t('Connecté :')} {new Date(session.createdAt).toLocaleDateString(formattingLocale)}</span>
+                    <span>{t('Activité :')} {new Date(session.lastActivity).toLocaleTimeString(formattingLocale)}</span>
                 </div>
               </div>
             ))}
@@ -876,28 +880,28 @@ export default function ProfilePage() {
           {/* DERNIÈRES CONNEXIONS RÉELLES */}
           <div className='rounded-2xl border border-slate-200 bg-white p-6 shadow-sm'>
             <h3 className='text-base font-bold text-[#12304A] mb-1'>
-              Journal Réel des Tentatives de Connexion (Login Attempts)
+              {t("Journal Réel des Tentatives de Connexion (Login Attempts)")}
             </h3>
             <p className='text-xs text-slate-500 mb-4'>
-              Traçabilité issue de la table PostgreSQL <code className='font-mono'>login_attempts</code>.
+              {t("Traçabilité issue de la table PostgreSQL")} <code className='font-mono'>{t('login_attempts')}</code>.
             </p>
 
             <div className='overflow-x-auto'>
               <table className='w-full text-left text-xs'>
                 <thead className='border-b border-slate-200 bg-slate-50 uppercase text-slate-500 font-bold tracking-wider'>
                   <tr>
-                    <th className='py-3 px-4'>Date & Heure</th>
-                    <th className='py-3 px-4'>Adresse IP</th>
-                    <th className='py-3 px-4'>Navigateur / Système</th>
-                    <th className='py-3 px-4'>Statut</th>
-                    <th className='py-3 px-4'>Détail / Motif</th>
+                    <th className='py-3 px-4'>{t("Date & Heure")}</th>
+                    <th className='py-3 px-4'>{t("Adresse IP")}</th>
+                    <th className='py-3 px-4'>{t("Navigateur / Système")}</th>
+                    <th className='py-3 px-4'>{t("Statut")}</th>
+                    <th className='py-3 px-4'>{t("Détail / Motif")}</th>
                   </tr>
                 </thead>
                 <tbody className='divide-y divide-slate-100 font-medium'>
                   {loginHistory.map((log: any) => (
                     <tr key={log.id} className='hover:bg-slate-50/80 transition-colors'>
                       <td className='py-3 px-4 text-slate-700'>
-                        {new Date(log.date).toLocaleString('fr-FR')}
+                        {new Date(log.date).toLocaleString(formattingLocale)}
                       </td>
                       <td className='py-3 px-4 font-mono text-slate-600'>{log.ip}</td>
                       <td className='py-3 px-4 text-slate-600'>
@@ -907,16 +911,16 @@ export default function ProfilePage() {
                         {log.isSuccessful ? (
                           <span className='inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700'>
                             <CheckCircle2 className='size-3' />
-                            Succès
+                            {t("Succès")}
                           </span>
                         ) : (
                           <span className='inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700'>
                             <AlertCircle className='size-3' />
-                            Échoué
+                            {t('Échoué')}
                           </span>
                         )}
                       </td>
-                      <td className='py-3 px-4 text-slate-500'>{log.failureReason || 'Connexion réussie'}</td>
+                      <td className='py-3 px-4 text-slate-500'>{log.failureReason || t('Connexion réussie')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -927,27 +931,27 @@ export default function ProfilePage() {
           {/* AUDIT LOGS SÉCURITÉ */}
           <div className='rounded-2xl border border-slate-200 bg-white p-6 shadow-sm'>
             <h3 className='text-base font-bold text-[#12304A] mb-1'>
-              Journal d'Audit des Actions Administrateur (Audit Logs)
+              {t("Journal d'Audit des Actions Administrateur (Audit Logs)")}
             </h3>
             <p className='text-xs text-slate-500 mb-4'>
-              Traçabilité issue de la table PostgreSQL <code className='font-mono'>audit_logs</code>.
+              {t("Traçabilité issue de la table PostgreSQL")} <code className='font-mono'>{t('audit_logs')}</code>.
             </p>
 
             <div className='overflow-x-auto'>
               <table className='w-full text-left text-xs'>
                 <thead className='border-b border-slate-200 bg-slate-50 uppercase text-slate-500 font-bold tracking-wider'>
                   <tr>
-                    <th className='py-3 px-4'>Date</th>
-                    <th className='py-3 px-4'>Action</th>
-                    <th className='py-3 px-4'>Entité</th>
-                    <th className='py-3 px-4'>Adresse IP</th>
+                    <th className='py-3 px-4'>{t("Date")}</th>
+                    <th className='py-3 px-4'>{t("Action")}</th>
+                    <th className='py-3 px-4'>{t("Entité")}</th>
+                    <th className='py-3 px-4'>{t("Adresse IP")}</th>
                   </tr>
                 </thead>
                 <tbody className='divide-y divide-slate-100 font-medium'>
                   {auditHistory.map((audit: any) => (
                     <tr key={audit.id} className='hover:bg-slate-50/80 transition-colors'>
                       <td className='py-3 px-4 text-slate-700'>
-                        {new Date(audit.date).toLocaleString('fr-FR')}
+                        {new Date(audit.date).toLocaleString(formattingLocale)}
                       </td>
                       <td className='py-3 px-4 font-bold text-[#0D9488]'>{audit.action}</td>
                       <td className='py-3 px-4 text-slate-600'>{audit.entity}</td>
@@ -965,38 +969,38 @@ export default function ProfilePage() {
       {activeTab === 'preferences' && (
         <div className='max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-6 animate-in fade-in duration-300'>
           <div>
-            <h3 className='text-base font-bold text-[#12304A]'>Préférences d'Affichage & Notifications</h3>
+            <h3 className='text-base font-bold text-[#12304A]'>{t("Préférences d'Affichage & Notifications")}</h3>
             <p className='text-xs text-slate-500'>
-              Personnalisez les formats régionaux et vos canaux d'alertes.
+              {t("Personnalisez les formats régionaux et vos canaux d'alertes.")}
             </p>
           </div>
 
           <form onSubmit={handleSaveProfile} className='space-y-4'>
             <div>
               <label className='block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5'>
-                Langue de l'interface
+                {t("Langue de l'interface")}
               </label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
                 className='w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#0D9488] focus:outline-none'
               >
-                <option value='fr'>Français (France / Tunisie / Suisse)</option>
-                <option value='en'>English</option>
+                <option value='fr'>{t("Français (France / Tunisie / Suisse)")}</option>
+                <option value='en'>{t('English')}</option>
               </select>
             </div>
 
             <div>
               <label className='block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5'>
-                Format des dates
+                {t("Format des dates")}
               </label>
               <select
                 value={dateFormat}
                 onChange={(e) => setDateFormat(e.target.value)}
                 className='w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#0D9488] focus:outline-none'
               >
-                <option value='DD/MM/YYYY'>DD/MM/YYYY (Ex: 26/11/2026)</option>
-                <option value='YYYY-MM-DD'>YYYY-MM-DD (ISO)</option>
+                <option value='DD/MM/YYYY'>{t("DD/MM/YYYY (Ex: 26/11/2026)")}</option>
+                <option value='YYYY-MM-DD'>{t("YYYY-MM-DD (ISO)")}</option>
               </select>
             </div>
 
@@ -1010,10 +1014,10 @@ export default function ProfilePage() {
                 />
                 <div>
                   <span className='block text-xs font-bold text-slate-800'>
-                    Notifications administratives par email
+                    {t("Notifications administratives par email")}
                   </span>
                   <span className='block text-[11px] text-slate-500'>
-                    Recevoir un récapitulatif des commandes et alertes de stock critique.
+                    {t("Recevoir un récapitulatif des commandes et alertes de stock critique.")}
                   </span>
                 </div>
               </label>
@@ -1027,10 +1031,10 @@ export default function ProfilePage() {
                 />
                 <div>
                   <span className='block text-xs font-bold text-slate-800'>
-                    Alertes de sécurité instantanées
+                    {t("Alertes de sécurité instantanées")}
                   </span>
                   <span className='block text-[11px] text-slate-500'>
-                    Alerte en cas de tentative de connexion échouée ou nouvelle session IP.
+                    {t("Alerte en cas de tentative de connexion échouée ou nouvelle session IP.")}
                   </span>
                 </div>
               </label>
@@ -1043,7 +1047,7 @@ export default function ProfilePage() {
                 className='inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#0B7A70] transition-all cursor-pointer'
               >
                 <Save className='size-4' />
-                <span>Enregistrer les préférences</span>
+                <span>{t("Enregistrer les préférences")}</span>
               </button>
             </div>
           </form>

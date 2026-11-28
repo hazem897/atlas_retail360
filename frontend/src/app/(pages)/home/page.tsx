@@ -10,6 +10,7 @@ import {
   Store,
   Globe2,
   Layers,
+  ArrowLeft,
   ArrowRight,
   ShieldCheck,
   CheckCircle2,
@@ -17,11 +18,17 @@ import {
   ShoppingBag,
 } from 'lucide-react'
 
+import { useLocale } from '@/contexts/LocaleContext'
+
 export default function HomePage() {
+  const { t, locale } = useLocale()
+  const isArabic = locale === 'ar'
+  const DirectionalArrow = isArabic ? ArrowLeft : ArrowRight
+
   return (
     <div className='relative min-h-full space-y-10 pb-16'>
       {/* 1. HERO BANNER - Thème Clair & Vert pastel de l'entreprise (non noir) */}
-      <div className='relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#EBF5EE] via-[#E2F0E7] to-[#D5EADB] p-8 md:p-12 text-[#12304A] shadow-xl border border-[#2D5A3C]/15'>
+      <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#EBF5EE] via-[#E2F0E7] to-[#D5EADB] p-8 md:p-12 text-[#12304A] shadow-xl border border-[#2D5A3C]/15 ${isArabic ? 'lg:flex lg:items-center lg:gap-10' : ''}`}>
         {/* Lueur d'ambiance claire */}
         <div className='absolute -right-20 -top-20 size-96 rounded-full bg-[#3D704D]/10 blur-3xl pointer-events-none' />
         <div className='absolute -left-20 -bottom-20 size-80 rounded-full bg-[#E5A93C]/10 blur-3xl pointer-events-none' />
@@ -36,22 +43,22 @@ export default function HomePage() {
           }}
         />
 
-        <div className='relative z-10 max-w-3xl space-y-6'>
+        <div className={`relative z-10 max-w-3xl space-y-6 ${isArabic ? 'lg:max-w-none lg:flex-1' : ''}`}>
           <div className='inline-flex items-center gap-2 rounded-full border border-[#2D5A3C]/30 bg-white/80 px-4 py-1.5 text-xs font-bold tracking-wider uppercase text-[#2D5A3C] shadow-sm backdrop-blur-sm'>
             <Sparkles className='size-3.5 text-[#E5A93C]' />
-            <span>ATLAS RETAIL 360 · PLATEFORME DÉCISIONNELLE</span>
+            <span>{t("ATLAS RETAIL 360 · PLATEFORME DÉCISIONNELLE")}</span>
           </div>
 
           <h1 className='text-3xl md:text-5xl font-black tracking-tight leading-tight text-[#1E3F28]'>
-            Bienvenue chez <span className='text-[#2D5A3C]'>ATLAS RETAIL 360</span>
+            {t("Bienvenue chez")}             <span className='text-[#2D5A3C]'>{t('ATLAS RETAIL 360')}</span>
           </h1>
 
           <p className='text-lg md:text-2xl font-bold text-[#2D5A3C] leading-relaxed'>
-            Transformez vos données en décisions stratégiques.
+            {t("Transformez vos données en décisions stratégiques.")}
           </p>
 
           <p className='text-sm md:text-base text-slate-700 leading-relaxed max-w-2xl font-medium'>
-            Une plateforme centralisée pour piloter les ventes, les stocks, les clients et la performance commerciale de notre entreprise.
+            {t("Une plateforme centralisée pour piloter les ventes, les stocks, les clients et la performance commerciale de notre entreprise.")}
           </p>
 
           <div className='flex flex-wrap items-center gap-4 pt-2'>
@@ -59,26 +66,26 @@ export default function HomePage() {
               href='/dashboard'
               className='inline-flex items-center gap-2 rounded-xl bg-[#2D5A3C] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#2D5A3C]/25 hover:bg-[#23472F] hover:scale-[1.02] active:scale-[0.98] transition-all'
             >
-              <span>Découvrir les dashboards</span>
-              <ArrowRight className='size-4' />
+              <span>{t("Découvrir les dashboards")}</span>
+              <DirectionalArrow className='size-4' />
             </Link>
 
             <Link
               href='/stores'
               className='inline-flex items-center gap-2 rounded-xl border-2 border-[#2D5A3C]/30 bg-white/90 px-6 py-3.5 text-sm font-bold text-[#2D5A3C] shadow-sm hover:bg-white hover:border-[#2D5A3C] transition-all'
             >
-              <span>Découvrir l'entreprise</span>
+              <span>{t("Découvrir l'entreprise")}</span>
               <Store className='size-4 text-[#2D5A3C]' />
             </Link>
           </div>
         </div>
 
         {/* Badge Logo officiel à droite */}
-        <div className='absolute right-8 bottom-8 hidden lg:flex flex-col items-center gap-3 rounded-2xl border border-[#2D5A3C]/20 bg-white/90 p-5 backdrop-blur-xl shadow-xl'>
+        <div className={`absolute right-8 bottom-8 hidden lg:flex flex-col items-center gap-3 rounded-2xl border border-[#2D5A3C]/20 bg-white/90 p-5 backdrop-blur-xl shadow-xl ${isArabic ? 'lg:static lg:shrink-0' : ''}`}>
           <div className='relative size-24 overflow-hidden rounded-full border-2 border-[#2D5A3C]/30 bg-[#EBF5EE] p-1.5 shadow-inner'>
             <Image
               src='/images/atlas-logo.png'
-              alt='Atlas Retail 360'
+              alt={t('Atlas Retail 360')}
               width={96}
               height={96}
               className='size-full object-contain'
@@ -86,8 +93,8 @@ export default function HomePage() {
             />
           </div>
           <div className='text-center'>
-            <span className='block text-xs font-extrabold tracking-tight text-[#1E3F28]'>Atlas Retail 360</span>
-            <span className='block text-[10px] font-bold uppercase tracking-wider text-[#2D5A3C]'>Sport. Plus loin ensemble.</span>
+            <span className='block text-xs font-extrabold tracking-tight text-[#1E3F28]'>{t('Atlas Retail 360')}</span>
+            <span className='block text-[10px] font-bold uppercase tracking-wider text-[#2D5A3C]'>{t("Sport. Plus loin ensemble.")}</span>
           </div>
         </div>
       </div>
@@ -97,15 +104,15 @@ export default function HomePage() {
         <div className='flex items-center justify-between'>
           <div>
             <h2 className='text-xl md:text-2xl font-extrabold text-[#1E3F28]'>
-              ATLAS RETAIL 360 en chiffres
+              {t("ATLAS RETAIL 360 en chiffres")}
             </h2>
             <p className='text-xs md:text-sm text-slate-600 font-medium'>
-              Présence internationale, puissance logistique et réseau omnisport unifié.
+              {t("Présence internationale, puissance logistique et réseau omnisport unifié.")}
             </p>
           </div>
           <div className='hidden sm:flex items-center gap-1.5 text-xs font-bold text-[#2D5A3C] bg-[#EBF5EE] border border-[#2D5A3C]/20 px-3.5 py-1.5 rounded-xl shadow-sm'>
             <ShieldCheck className='size-4' />
-            <span>Données certifiées Master BI</span>
+            <span>{t("Données certifiées Master BI")}</span>
           </div>
         </div>
 
@@ -116,15 +123,15 @@ export default function HomePage() {
               <div className='flex size-12 items-center justify-center rounded-xl bg-[#EBF5EE] text-[#2D5A3C] group-hover:bg-[#2D5A3C] group-hover:text-white transition-all'>
                 <Store className='size-6' />
               </div>
-              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>Réseau</span>
+              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>{t("Réseau")}</span>
             </div>
             <div className='mt-4'>
               <div className='text-3xl md:text-4xl font-black text-[#1E3F28]'>12</div>
-              <div className='text-sm font-bold text-slate-800 mt-1'>Magasins physiques</div>
+              <div className='text-sm font-bold text-slate-800 mt-1'>{t("Magasins physiques")}</div>
             </div>
             <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800'>
               <CheckCircle2 className='size-3.5 text-emerald-700' />
-              <span>Tunisie, France & Suisse</span>
+              <span>{t("Tunisie, France & Suisse")}</span>
             </div>
           </div>
 
@@ -134,15 +141,15 @@ export default function HomePage() {
               <div className='flex size-12 items-center justify-center rounded-xl bg-[#EBF5EE] text-[#2D5A3C] group-hover:bg-[#2D5A3C] group-hover:text-white transition-all'>
                 <Globe2 className='size-6' />
               </div>
-              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>Territoires</span>
+              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>{t("Territoires")}</span>
             </div>
             <div className='mt-4'>
               <div className='text-3xl md:text-4xl font-black text-[#1E3F28]'>3</div>
-              <div className='text-sm font-bold text-slate-800 mt-1'>Pays d'activité</div>
+              <div className='text-sm font-bold text-slate-800 mt-1'>{t("Pays d'activité")}</div>
             </div>
             <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800'>
               <CheckCircle2 className='size-3.5 text-emerald-700' />
-              <span>Multi-devises (TND, EUR, CHF)</span>
+              <span>{t("Multi-devises (TND, EUR, CHF)")}</span>
             </div>
           </div>
 
@@ -152,15 +159,15 @@ export default function HomePage() {
               <div className='flex size-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition-all'>
                 <Layers className='size-6' />
               </div>
-              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>Offre</span>
+              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>{t("Offre")}</span>
             </div>
             <div className='mt-4'>
               <div className='text-3xl md:text-4xl font-black text-[#1E3F28]'>6</div>
-              <div className='text-sm font-bold text-slate-800 mt-1'>Familles de produits</div>
+              <div className='text-sm font-bold text-slate-800 mt-1'>{t("Familles de produits")}</div>
             </div>
             <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800'>
               <CheckCircle2 className='size-3.5 text-emerald-700' />
-              <span>Running, Rando, Fitness, Cycle...</span>
+              <span>{t("Running, Rando, Fitness, Cycle...")}</span>
             </div>
           </div>
 
@@ -170,15 +177,15 @@ export default function HomePage() {
               <div className='flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition-all'>
                 <ShoppingBag className='size-6' />
               </div>
-              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>Digital</span>
+              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>{t("Digital")}</span>
             </div>
             <div className='mt-4'>
               <div className='text-3xl md:text-4xl font-black text-[#1E3F28]'>1</div>
-              <div className='text-sm font-bold text-slate-800 mt-1'>Canal e-commerce</div>
+              <div className='text-sm font-bold text-slate-800 mt-1'>{t("Canal e-commerce")}</div>
             </div>
             <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800'>
               <CheckCircle2 className='size-3.5 text-emerald-700' />
-              <span>Vente en ligne unifiée 360°</span>
+              <span>{t("Vente en ligne unifiée 360°")}</span>
             </div>
           </div>
         </div>
@@ -188,10 +195,10 @@ export default function HomePage() {
       <div className='space-y-4'>
         <div>
           <h2 className='text-xl md:text-2xl font-extrabold text-[#1E3F28]'>
-            Explorez notre plateforme
+            {t("Explorez notre plateforme")}
           </h2>
           <p className='text-xs md:text-sm text-slate-600 font-medium'>
-            Les 4 piliers analytiques pour piloter la rentabilité et la croissance commerciale.
+            {t("Les 4 piliers analytiques pour piloter la rentabilité et la croissance commerciale.")}
           </p>
         </div>
 
@@ -207,21 +214,21 @@ export default function HomePage() {
                   <TrendingUp className='size-6' />
                 </div>
                 <span className='inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800'>
-                  Temps réel
+                  {t("Temps réel")}
                 </span>
               </div>
               <div>
                 <h3 className='text-lg font-bold text-[#1E3F28] group-hover:text-[#2D5A3C] transition-colors'>
-                  Analyse des ventes
+                  {t("Analyse des ventes")}
                 </h3>
                 <p className='text-sm text-slate-600 font-medium mt-1.5'>
-                  Suivre le chiffre d'affaires et les performances commerciales.
+                  {t("Suivre le chiffre d'affaires et les performances commerciales.")}
                 </p>
               </div>
             </div>
             <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#2D5A3C] group-hover:translate-x-1.5 transition-transform'>
-              <span>Consulter les ventes</span>
-              <ArrowRight className='size-3.5' />
+              <span>{t("Consulter les ventes")}</span>
+              <DirectionalArrow className='size-3.5' />
             </div>
           </Link>
 
@@ -236,21 +243,21 @@ export default function HomePage() {
                   <Package className='size-6' />
                 </div>
                 <span className='inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-800'>
-                  Inventaire & Réassort
+                  {t("Inventaire & Réassort")}
                 </span>
               </div>
               <div>
                 <h3 className='text-lg font-bold text-[#1E3F28] group-hover:text-[#2D5A3C] transition-colors'>
-                  Gestion des stocks
+                  {t("Gestion des stocks")}
                 </h3>
                 <p className='text-sm text-slate-600 font-medium mt-1.5'>
-                  Suivre les niveaux de stock et les mouvements.
+                  {t("Suivre les niveaux de stock et les mouvements.")}
                 </p>
               </div>
             </div>
             <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#2D5A3C] group-hover:translate-x-1.5 transition-transform'>
-              <span>Voir le catalogue & stocks</span>
-              <ArrowRight className='size-3.5' />
+              <span>{t("Voir le catalogue & stocks")}</span>
+              <DirectionalArrow className='size-3.5' />
             </div>
           </Link>
 
@@ -265,21 +272,21 @@ export default function HomePage() {
                   <Users className='size-6' />
                 </div>
                 <span className='inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800'>
-                  Segmentation RFM
+                  {t("Segmentation RFM")}
                 </span>
               </div>
               <div>
                 <h3 className='text-lg font-bold text-[#1E3F28] group-hover:text-[#2D5A3C] transition-colors'>
-                  Analyse des clients
+                  {t("Analyse des clients")}
                 </h3>
                 <p className='text-sm text-slate-600 font-medium mt-1.5'>
-                  Comprendre les segments et le comportement des clients.
+                  {t("Comprendre les segments et le comportement des clients.")}
                 </p>
               </div>
             </div>
             <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#2D5A3C] group-hover:translate-x-1.5 transition-transform'>
-              <span>Explorer la clientèle</span>
-              <ArrowRight className='size-3.5' />
+              <span>{t("Explorer la clientèle")}</span>
+              <DirectionalArrow className='size-3.5' />
             </div>
           </Link>
 
@@ -294,21 +301,21 @@ export default function HomePage() {
                   <DollarSign className='size-6' />
                 </div>
                 <span className='inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-1 text-xs font-bold text-purple-800'>
-                  Rentabilité & Marge
+                  {t("Rentabilité & Marge")}
                 </span>
               </div>
               <div>
                 <h3 className='text-lg font-bold text-[#1E3F28] group-hover:text-[#2D5A3C] transition-colors'>
-                  Performance financière
+                  {t("Performance financière")}
                 </h3>
                 <p className='text-sm text-slate-600 font-medium mt-1.5'>
-                  Analyser les marges, les budgets et les retours.
+                  {t("Analyser les marges, les budgets et les retours.")}
                 </p>
               </div>
             </div>
             <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#2D5A3C] group-hover:translate-x-1.5 transition-transform'>
-              <span>Rapports & Décisionnel</span>
-              <ArrowRight className='size-3.5' />
+              <span>{t("Rapports & Décisionnel")}</span>
+              <DirectionalArrow className='size-3.5' />
             </div>
           </Link>
         </div>
@@ -316,7 +323,7 @@ export default function HomePage() {
 
       {/* 4. FOOTER CLAIR */}
       <div className='rounded-2xl border border-[#2D5A3C]/15 bg-[#EBF5EE]/80 p-5 text-center text-xs text-[#2D5A3C] font-semibold shadow-sm'>
-        <span className='font-extrabold text-[#1E3F28]'>ATLAS RETAIL 360</span> · Business Intelligence & Decision Support · Sport. Plus loin ensemble.
+        <span className='font-extrabold text-[#1E3F28]'>{t('ATLAS RETAIL 360')}</span> {t('· Business Intelligence & Decision Support · Sport. Plus loin ensemble.')}
       </div>
     </div>
   )

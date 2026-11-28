@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useLocale } from '@/contexts/LocaleContext'
 
 declare module '@tanstack/react-table' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -41,7 +42,7 @@ export type Item = {
   rating: number
 }
 
-export const columns: ColumnDef<Item>[] = [
+export const createItemColumns = (t: (message: string) => string, locale: string): ColumnDef<Item>[] => [
   {
     id: 'select',
     header: ({ table }) => (
@@ -49,19 +50,19 @@ export const columns: ColumnDef<Item>[] = [
         checked={table.getIsAllPageRowsSelected()}
         indeterminate={table.getIsSomePageRowsSelected()}
         onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
-        aria-label='Select all'
+        aria-label={t('Select all')}
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={value => row.toggleSelected(!!value)}
-        aria-label='Select row'
+        aria-label={t('Select row')}
       />
     )
   },
   {
-    header: 'Product',
+    header: t('Product'),
     accessorKey: 'product',
     cell: ({ row }) => (
       <div className='flex items-center gap-3'>
@@ -74,16 +75,20 @@ export const columns: ColumnDef<Item>[] = [
     )
   },
   {
-    header: 'Price',
+    header: t('Price'),
     accessorKey: 'price',
-    cell: ({ row }) => <div>${row.getValue('price')}</div>,
+    cell: ({ row }) => (
+      <div>
+        {new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(Number(row.getValue('price')))}
+      </div>
+    ),
     enableSorting: false,
     meta: {
       filterVariant: 'range'
     }
   },
   {
-    header: 'Availability',
+    header: t('Availability'),
     accessorKey: 'availability',
     cell: ({ row }) => {
       const availability = row.getValue('availability') as string
@@ -97,7 +102,7 @@ export const columns: ColumnDef<Item>[] = [
           'bg-amber-600/10 text-amber-600 focus-visible:ring-amber-600/20 dark:bg-amber-400/10 dark:text-amber-400 dark:focus-visible:ring-amber-400/40 [a&]:hover:bg-amber-600/5 dark:[a&]:hover:bg-amber-400/5'
       }[availability]
 
-      return <Badge className={styles}>{row.getValue('availability')}</Badge>
+      return <Badge className={styles}>{t(String(row.getValue('availability')))}</Badge>
     },
     enableSorting: false,
     meta: {
@@ -105,7 +110,7 @@ export const columns: ColumnDef<Item>[] = [
     }
   },
   {
-    header: 'Rating',
+    header: t('Rating'),
     accessorKey: 'rating',
     cell: ({ row }) => <div>{row.getValue('rating')}</div>,
     meta: {
@@ -115,6 +120,8 @@ export const columns: ColumnDef<Item>[] = [
 ]
 
 const DataTableFilters = ({ data }: { data: Item[] }) => {
+  const { locale, t } = useLocale()
+  const columns = createItemColumns(t, locale === 'fr' ? 'fr-FR' : 'en-US')
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 
   const [sorting, setSorting] = useState<SortingState>([
@@ -147,16 +154,16 @@ const DataTableFilters = ({ data }: { data: Item[] }) => {
     <div className='w-full'>
       <div className='flex flex-wrap gap-3 px-4 py-6'>
         <div className='w-full sm:w-44'>
-          <Filter column={table.getColumn('product')!} />
+          <Filter column={table.getColumn('product')!} t={t} />
         </div>
         <div className='w-full sm:w-36'>
-          <Filter column={table.getColumn('price')!} />
+          <Filter column={table.getColumn('price')!} t={t} />
         </div>
         <div className='w-full sm:w-44'>
-          <Filter column={table.getColumn('availability')!} />
+          <Filter column={table.getColumn('availability')!} t={t} />
         </div>
         <div className='w-full sm:w-36'>
-          <Filter column={table.getColumn('rating')!} />
+          <Filter column={table.getColumn('rating')!} t={t} />
         </div>
       </div>
       <div className='border-t border-b'>
@@ -186,7 +193,7 @@ const DataTableFilters = ({ data }: { data: Item[] }) => {
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className='h-24 text-center'>
-                  No results.
+                  {t('No results.')}
                 </TableCell>
               </TableRow>
             )}
@@ -197,7 +204,7 @@ const DataTableFilters = ({ data }: { data: Item[] }) => {
   )
 }
 
-function Filter({ column }: { column: Column<Item, unknown> }) {
+function Filter({ column, t }: { column: Column<Item, unknown>; t: (message: string) => string }) {
   const id = useId()
   const columnFilterValue = column.getFilterValue()
   const { filterVariant } = column.columnDef.meta ?? {}
@@ -235,9 +242,9 @@ function Filter({ column }: { column: Column<Item, unknown> }) {
                 old?.[1]
               ])
             }
-            placeholder='Min'
+            placeholder={t('Min')}
             type='number'
-            aria-label={`${columnHeader} min`}
+            aria-label={`${columnHeader} ${t('min')}`}
           />
           <Input
             id={`${id}-range-2`}
@@ -249,9 +256,9 @@ function Filter({ column }: { column: Column<Item, unknown> }) {
                 e.target.value ? Number(e.target.value) : undefined
               ])
             }
-            placeholder='Max'
+            placeholder={t('Max')}
             type='number'
-            aria-label={`${columnHeader} max`}
+            aria-label={`${columnHeader} ${t('max')}`}
           />
         </div>
       </div>
@@ -260,9 +267,9 @@ function Filter({ column }: { column: Column<Item, unknown> }) {
 
   if (filterVariant === 'select') {
     const selectItems = [
-      { label: 'All', value: 'all' },
+      { label: t('All'), value: 'all' },
       ...sortedUniqueValues.map(value => ({
-        label: String(value),
+        label: t(String(value)),
         value: String(value)
       }))
     ]
@@ -301,7 +308,7 @@ function Filter({ column }: { column: Column<Item, unknown> }) {
           className='peer pl-9'
           value={(columnFilterValue ?? '') as string}
           onChange={e => column.setFilterValue(e.target.value)}
-          placeholder={`Search ${columnHeader.toLowerCase()}`}
+          placeholder={`${t('Search')} ${columnHeader.toLowerCase()}`}
           type='text'
         />
         <div className='text-muted-foreground/80 pointer-events-none absolute inset-y-0 left-0 flex items-center justify-center pl-3 peer-disabled:opacity-50'>

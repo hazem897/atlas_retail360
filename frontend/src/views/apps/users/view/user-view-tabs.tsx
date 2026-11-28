@@ -1,8 +1,11 @@
+'use client'
+
 // Type Imports
 import type { AppUser } from '@/types/apps/user-types'
 
 // Component Imports
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useLocale } from '@/contexts/LocaleContext'
 import { AccountTab } from './tabs/account-tab'
 import { BillingTab } from './tabs/billing-tab'
 import { ConnectionsTab } from './tabs/connections-tab'
@@ -14,15 +17,17 @@ export interface UserViewTabsProps {
 }
 
 export function UserViewTabs({ user }: UserViewTabsProps) {
+  const { t } = useLocale()
+
   return (
     <Tabs defaultValue='account' className='flex-1 justify-between gap-6'>
       <div className='overflow-x-auto'>
         <TabsList className='w-max min-w-full **:group-data-[orientation=horizontal]/tabs:after:h-0'>
-          <TabsTrigger value='account'>Account</TabsTrigger>
-          <TabsTrigger value='security'>Security</TabsTrigger>
-          <TabsTrigger value='billing'>Billing & Plans</TabsTrigger>
-          <TabsTrigger value='notifications'>Notifications</TabsTrigger>
-          <TabsTrigger value='connections'>Connections</TabsTrigger>
+          <TabsTrigger value='account'>{t('Account')}</TabsTrigger>
+          <TabsTrigger value='security'>{t('Security')}</TabsTrigger>
+          <TabsTrigger value='billing'>{t('Billing & Plans')}</TabsTrigger>
+          <TabsTrigger value='notifications'>{t('Notifications')}</TabsTrigger>
+          <TabsTrigger value='connections'>{t('Connections')}</TabsTrigger>
         </TabsList>
       </div>
 

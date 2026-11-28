@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import { EllipsisVerticalIcon } from 'lucide-react'
 
@@ -19,6 +21,7 @@ import { db } from '@/fake-db/pages/user-profile'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 type TeamsProps = {
   className?: string
@@ -27,21 +30,23 @@ type TeamsProps = {
 const { teamActions, teams } = db
 
 function Teams({ className }: TeamsProps) {
+  const { t } = useLocale()
+
   return (
     <Card className={cn(className)}>
       <CardHeader className='flex items-center justify-between'>
-        <span className='text-lg font-medium'>Teams</span>
+        <span className='text-lg font-medium'>{t('Teams')}</span>
         <DropdownMenu>
           <DropdownMenuTrigger
             render={<Button variant='ghost' size='icon' className='text-muted-foreground size-6 rounded-full' />}
           >
             <EllipsisVerticalIcon />
-            <span className='sr-only'>Menu</span>
+            <span className='sr-only'>{t('Menu')}</span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align='end' className='w-32'>
             <DropdownMenuGroup>
               {teamActions.map((item, index) => (
-                <DropdownMenuItem key={index}>{item}</DropdownMenuItem>
+                <DropdownMenuItem key={index}>{t(item)}</DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
           </DropdownMenuContent>
@@ -68,7 +73,7 @@ function Teams({ className }: TeamsProps) {
       </CardContent>
       <CardContent>
         <Button variant='outline' className='w-full'>
-          View All Teams
+          {t('View All Teams')}
         </Button>
       </CardContent>
     </Card>

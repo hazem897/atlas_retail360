@@ -1,4 +1,8 @@
+'use client'
+
 import { TruckIcon, TriangleAlertIcon, CalendarX2Icon } from 'lucide-react'
+
+import { useLocale } from '@/contexts/LocaleContext'
 
 import { Card } from '@/components/ui/card'
 
@@ -303,6 +307,8 @@ const transactionData: Item[] = [
 ]
 
 const OrdersDashboard = () => {
+  const { t } = useLocale()
+
   return (
     <div className='grid grid-cols-2 gap-6 lg:grid-cols-3'>
       {/* Statistics Cards */}
@@ -311,7 +317,7 @@ const OrdersDashboard = () => {
           <StatisticsCard
             key={index}
             icon={card.icon}
-            title={card.title}
+            title={t(card.title)}
             value={card.value}
             changePercentage={card.changePercentage}
           />
@@ -324,11 +330,11 @@ const OrdersDashboard = () => {
 
         {/* Total Earning Card */}
         <TotalEarningCard
-          title='Total Earning'
+          title={t("Total Earning")}
           earning={24650}
           trend='up'
           percentage={10}
-          comparisonText='Compare to last year ($84,325)'
+          comparisonText={t('Compare to last year ($84,325)')}
           earningData={earningData}
           className='justify-between gap-5 sm:min-w-0'
         />

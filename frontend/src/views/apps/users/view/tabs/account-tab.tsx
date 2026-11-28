@@ -13,6 +13,7 @@ import { ProjectsDatatable } from '@/views/apps/users/view/projects-datatable'
 
 // Hook Imports
 import { usePagination } from '@/hooks/use-pagination'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const PAGE_SIZE = 5
 
@@ -21,6 +22,7 @@ export interface AccountTabProps {
 }
 
 export function AccountTab({ user }: AccountTabProps) {
+  const { t } = useLocale()
   const [search, setSearch] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
 
@@ -83,11 +85,11 @@ export function AccountTab({ user }: AccountTabProps) {
       <Card>
         <CardContent>
           <div className='flex items-center'>
-            <span className='text-lg font-medium'>User Activity Timeline</span>
+            <span className='text-lg font-medium'>{t('User Activity Timeline')}</span>
           </div>
           <div>
             {activityLog.length === 0 ? (
-              <p className='text-muted-foreground py-4 text-sm'>No activity yet</p>
+              <p className='text-muted-foreground py-4 text-sm'>{t('No activity yet')}</p>
             ) : (
               <ActivityTimeline activityLog={activityLog} />
             )}

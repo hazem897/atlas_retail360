@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import { EllipsisVerticalIcon, UserIcon, UserRoundCheckIcon } from 'lucide-react'
 
@@ -18,6 +20,7 @@ import { db } from '@/fake-db/pages/user-profile'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 type ConnectionsProps = {
   className?: string
@@ -26,21 +29,23 @@ type ConnectionsProps = {
 const { connectionActions, connections } = db
 
 function Connections({ className }: ConnectionsProps) {
+  const { t } = useLocale()
+
   return (
     <Card className={cn(className)}>
       <CardHeader className='flex items-center justify-between'>
-        <span className='text-lg font-medium'>Connections</span>
+        <span className='text-lg font-medium'>{t('Connections')}</span>
         <DropdownMenu>
           <DropdownMenuTrigger
             render={<Button variant='ghost' size='icon' className='text-muted-foreground size-6 rounded-full' />}
           >
             <EllipsisVerticalIcon />
-            <span className='sr-only'>Menu</span>
+            <span className='sr-only'>{t('Menu')}</span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align='end' className='w-32'>
             <DropdownMenuGroup>
               {connectionActions.map((item, index) => (
-                <DropdownMenuItem key={index}>{item}</DropdownMenuItem>
+                <DropdownMenuItem key={index}>{t(item)}</DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
           </DropdownMenuContent>
@@ -67,7 +72,7 @@ function Connections({ className }: ConnectionsProps) {
       </CardContent>
       <CardContent>
         <Button variant='outline' className='w-full'>
-          View All Connections
+          {t('View All Connections')}
         </Button>
       </CardContent>
     </Card>

@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 
 import { useRouter } from 'next/navigation'
 
+import { useLocale } from '@/contexts/LocaleContext'
 import { AdminProvider } from '@/contexts/AdminContext'
 import Footer from '@/components/layout/Footer'
 import Header from '@/components/layout/Header'
@@ -17,6 +18,7 @@ import { TAB_SESSION_KEY } from '@/lib/session'
 
 export default function PagesClientLayout({ children }: Readonly<{ children: ReactNode }>) {
   const router = useRouter()
+  const { t } = useLocale()
   const [tabSessionReady, setTabSessionReady] = useState(false)
   const [logoutFailed, setLogoutFailed] = useState(false)
 
@@ -52,20 +54,20 @@ export default function PagesClientLayout({ children }: Readonly<{ children: Rea
   if (logoutFailed) {
     return (
       <main className='flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center'>
-        <p role='alert'>Impossible de fermer la session précédente. Vérifiez le serveur et réessayez.</p>
+        <p role='alert'>{t('Impossible de fermer la session précédente. Vérifiez le serveur et réessayez.')}</p>
         <button
           type='button'
           onClick={() => window.location.reload()}
           className='rounded-md bg-primary px-4 py-2 text-primary-foreground'
         >
-          Réessayer
+          {t('Réessayer')}
         </button>
       </main>
     )
   }
 
   if (!tabSessionReady) {
-    return <main className='min-h-svh' aria-label='Vérification de la session' />
+    return <main className='min-h-svh' aria-label={t('Vérification de la session')} />
   }
 
   return (

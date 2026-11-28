@@ -5,9 +5,11 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Lock, Mail, Loader2, AlertCircle, ArrowRight } from 'lucide-react'
 
+import { useLocale } from '@/contexts/LocaleContext'
 import { apiFetch } from '@/lib/api'
 
 export default function LoginForm() {
+  const { t } = useLocale()
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -17,9 +19,9 @@ export default function LoginForm() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('error') === 'backend-unavailable') {
-      setError('Le backend ou PostgreSQL est momentanément indisponible. Réessayez dans quelques instants.')
+      setError(t('Le backend ou PostgreSQL est momentanément indisponible. Réessayez dans quelques instants.'))
     }
-  }, [])
+  }, [t])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -36,7 +38,7 @@ export default function LoginForm() {
       const data = await res.json()
 
       if (!res.ok || !data.success) {
-        setError(data.message || 'Identifiants invalides ou accès non autorisé.')
+        setError(data.message || t('Identifiants invalides ou accès non autorisé.'))
         setLoading(false)
 
         return
@@ -46,7 +48,7 @@ export default function LoginForm() {
         router.push(`/two-steps?email=${encodeURIComponent(data.email)}`)
       }
     } catch {
-      setError('Erreur de connexion au serveur d\'authentification.')
+      setError(t("Erreur de connexion au serveur d'authentification."))
       setLoading(false)
     }
   }
@@ -66,7 +68,7 @@ export default function LoginForm() {
           htmlFor='email'
           className='block text-xs font-semibold tracking-wide text-slate-300'
         >
-          Adresse e-mail
+          {t('Adresse e-mail')}
         </label>
         <div className='relative flex items-center group'>
           <Mail className='pointer-events-none absolute left-3.5 size-5 text-slate-400 group-focus-within:text-[#0D9488] transition-colors duration-200' />
@@ -76,7 +78,7 @@ export default function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder='nom@exemple.com'
+            placeholder={t('nom@exemple.com')}
             autoComplete='username'
             className='w-full rounded-xl border border-slate-700/80 bg-slate-950/45 py-3.5 pr-4 pl-11 text-sm text-white placeholder:text-slate-500 shadow-inner transition-all duration-200 focus:border-teal-400/70 focus:bg-slate-950/70 focus:ring-4 focus:ring-[#0D9488]/15 focus:outline-none'
           />
@@ -90,13 +92,13 @@ export default function LoginForm() {
             htmlFor='password'
             className='block text-xs font-semibold tracking-wide text-slate-300'
           >
-            Mot de passe
+            {t('Mot de passe')}
           </label>
           <a
             href='/forgot-password'
             className='text-xs font-semibold text-teal-300 transition-colors hover:text-teal-200 hover:underline'
           >
-            Mot de passe oublié ?
+            {t('Mot de passe oublié ?')}
           </a>
         </div>
         <div className='relative flex items-center group'>
@@ -107,18 +109,18 @@ export default function LoginForm() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder='••••••••••••'
+            placeholder={t('••••••••••••')}
             autoComplete='current-password'
             className='w-full rounded-xl border border-slate-700/80 bg-slate-950/45 py-3.5 pr-11 pl-11 text-sm text-white placeholder:text-slate-500 shadow-inner transition-all duration-200 focus:border-teal-400/70 focus:bg-slate-950/70 focus:ring-4 focus:ring-[#0D9488]/15 focus:outline-none'
           />
           <button
             type='button'
             onClick={() => setIsVisible(!isVisible)}
-            aria-label={isVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            aria-label={t(isVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe')}
             className='absolute right-3.5 cursor-pointer rounded-md p-1 text-slate-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400'
           >
             {isVisible ? <EyeOff className='size-5' /> : <Eye className='size-5' />}
-            <span className='sr-only'>{isVisible ? 'Masquer' : 'Afficher'}</span>
+            <span className='sr-only'>{t(isVisible ? 'Masquer' : 'Afficher')}</span>
           </button>
         </div>
       </div>
@@ -132,11 +134,11 @@ export default function LoginForm() {
         {loading ? (
           <>
             <Loader2 className='size-5 animate-spin' />
-            <span>Vérification sécurisée...</span>
+            <span>{t('Vérification sécurisée...')}</span>
           </>
         ) : (
           <>
-            <span>Se connecter</span>
+            <span>{t('Se connecter')}</span>
             <ArrowRight className='size-4 group-hover:translate-x-1 transition-transform duration-200' />
           </>
         )}

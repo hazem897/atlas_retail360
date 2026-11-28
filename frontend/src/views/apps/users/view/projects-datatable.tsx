@@ -28,6 +28,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const PROJECT_PROGRESS_COLORS = [
   '**:data-[slot=progress-indicator]:bg-chart-1',
@@ -109,6 +110,7 @@ export function ProjectsDatatable({
   onSearchChange,
   onPageChange
 }: ProjectsDatatableProps) {
+  const { t } = useLocale()
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
   const allSelected = projects.length > 0 && projects.every(project => selectedIds.has(project.id))
@@ -152,16 +154,16 @@ export function ProjectsDatatable({
     <div className='w-full'>
       <div className='border-b'>
         <div className='flex min-h-17 flex-wrap items-center justify-between gap-3 px-4 py-3'>
-          <span className='text-lg font-medium'>Projects List</span>
+          <span className='text-lg font-medium'>{t('Projects List')}</span>
           <div>
             <Label htmlFor='search-projects' className='sr-only'>
-              Search projects
+              {t('Search projects')}
             </Label>
             <Input
               id='search-projects'
               value={search}
               onChange={event => handleSearchChange(event.target.value)}
-              placeholder='Search project'
+              placeholder={t('Search project')}
               type='text'
             />
           </div>
@@ -175,21 +177,21 @@ export function ProjectsDatatable({
                   checked={allSelected}
                   indeterminate={someSelected}
                   onCheckedChange={value => handleSelectAll(!!value)}
-                  aria-label='Select all projects'
+                  aria-label={t('Select all projects')}
                 />
               </TableHead>
-              <TableHead className='text-muted-foreground'>Project</TableHead>
-              <TableHead className='text-muted-foreground'>Leader</TableHead>
-              <TableHead className='text-muted-foreground'>Team</TableHead>
-              <TableHead className='text-muted-foreground'>Progress</TableHead>
-              <TableHead className='text-muted-foreground w-12 px-4 text-right'>Action</TableHead>
+              <TableHead className='text-muted-foreground'>{t('Project')}</TableHead>
+              <TableHead className='text-muted-foreground'>{t('Leader')}</TableHead>
+              <TableHead className='text-muted-foreground'>{t('Team')}</TableHead>
+              <TableHead className='text-muted-foreground'>{t('Progress')}</TableHead>
+              <TableHead className='text-muted-foreground w-12 px-4 text-right'>{t('Action')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {projects.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className='text-center'>
-                  No projects found
+                  {t('No projects found')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -199,7 +201,7 @@ export function ProjectsDatatable({
                     <Checkbox
                       checked={selectedIds.has(project.id)}
                       onCheckedChange={value => handleSelectRow(project.id, !!value)}
-                      aria-label={`Select ${project.name}`}
+                      aria-label={`${t('Select')} ${project.name}`}
                     />
                   </TableCell>
                   <TableCell>
@@ -235,14 +237,16 @@ export function ProjectsDatatable({
                   </TableCell>
                   <TableCell className='px-4 text-right'>
                     <DropdownMenu>
-                      <DropdownMenuTrigger render={<Button variant='ghost' size='icon' aria-label='Project actions' />}>
+                      <DropdownMenuTrigger
+                        render={<Button variant='ghost' size='icon' aria-label={t('Project actions')} />}
+                      >
                         <EllipsisVerticalIcon />
-                        <span className='sr-only'>Menu</span>
+                        <span className='sr-only'>{t('Menu')}</span>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align='end'>
                         <DropdownMenuGroup>
-                          <DropdownMenuItem>View</DropdownMenuItem>
-                          <DropdownMenuItem>Edit</DropdownMenuItem>
+                          <DropdownMenuItem>{t('View')}</DropdownMenuItem>
+                          <DropdownMenuItem>{t('Edit')}</DropdownMenuItem>
                         </DropdownMenuGroup>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -257,7 +261,8 @@ export function ProjectsDatatable({
       {totalProjects > 0 && (
         <div className='flex items-center justify-between gap-3 px-6 py-4 max-sm:flex-col md:max-lg:flex-col'>
           <p className='text-muted-foreground text-sm whitespace-nowrap' aria-live='polite'>
-            Showing <span>{showingFrom}</span> to <span>{showingTo}</span> of <span>{totalProjects}</span> entries
+            {t('Showing')} <span>{showingFrom}</span> {t('to')} <span>{showingTo}</span> {t('of')}{' '}
+            <span>{totalProjects}</span> {t('entries')}
           </p>
 
           <div>
@@ -269,10 +274,10 @@ export function ProjectsDatatable({
                     variant='ghost'
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage <= 1}
-                    aria-label='Go to previous page'
+                    aria-label={t('Go to previous page')}
                   >
                     <ChevronLeftIcon aria-hidden='true' />
-                    Previous
+                    {t('Previous')}
                   </Button>
                 </PaginationItem>
 
@@ -311,9 +316,9 @@ export function ProjectsDatatable({
                     variant='ghost'
                     onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage >= totalPages}
-                    aria-label='Go to next page'
+                    aria-label={t('Go to next page')}
                   >
-                    Next
+                    {t('Next')}
                     <ChevronRightIcon aria-hidden='true' />
                   </Button>
                 </PaginationItem>

@@ -14,6 +14,7 @@ import {
 
 import { Checkbox } from '@/components/ui/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useLocale } from '@/contexts/LocaleContext'
 
 export type Payment = {
   id: string
@@ -23,7 +24,10 @@ export type Payment = {
   email: string
 }
 
-export const columns: ColumnDef<Payment>[] = [
+export const createPaymentColumns = (
+  t: (message: string) => string,
+  locale: string
+): ColumnDef<Payment>[] => [
   {
     id: 'select',
     header: ({ table }) => (
@@ -31,14 +35,14 @@ export const columns: ColumnDef<Payment>[] = [
         checked={table.getIsAllPageRowsSelected()}
         indeterminate={table.getIsSomePageRowsSelected()}
         onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
-        aria-label='Select all'
+        aria-label={t('Select all')}
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={value => row.toggleSelected(!!value)}
-        aria-label='Select row'
+        aria-label={t('Select row')}
       />
     ),
     enableSorting: false,
@@ -46,26 +50,26 @@ export const columns: ColumnDef<Payment>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Name',
+    header: t('Name'),
     cell: ({ row }) => <div className='font-medium'>{row.getValue('name')}</div>
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('Status'),
     cell: ({ row }) => <div className='capitalize'>{row.getValue('status')}</div>
   },
   {
     accessorKey: 'email',
-    header: 'Email',
+    header: t('Email'),
     cell: ({ row }) => <div className='lowercase'>{row.getValue('email')}</div>
   },
   {
     accessorKey: 'amount',
-    header: () => <div className='text-right'>Amount</div>,
+    header: () => <div className='text-right'>{t('Amount')}</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue('amount'))
 
-      const formatted = new Intl.NumberFormat('en-US', {
+      const formatted = new Intl.NumberFormat(locale, {
         style: 'currency',
         currency: 'USD'
       }).format(amount)
@@ -76,6 +80,8 @@ export const columns: ColumnDef<Payment>[] = [
 ]
 
 const DataTableDemo = ({ data }: { data: Payment[] }) => {
+  const { locale, t } = useLocale()
+  const columns = createPaymentColumns(t, locale === 'fr' ? 'fr-FR' : 'en-US')
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
@@ -129,7 +135,7 @@ const DataTableDemo = ({ data }: { data: Payment[] }) => {
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className='h-24 text-center'>
-                No results.
+                {t('No results.')}
               </TableCell>
             </TableRow>
           )}

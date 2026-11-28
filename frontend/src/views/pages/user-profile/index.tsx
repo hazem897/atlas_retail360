@@ -1,5 +1,10 @@
+'use client'
+
 // React Imports
 import { Suspense } from 'react'
+
+import { format } from 'date-fns'
+import { enUS, fr } from 'date-fns/locale'
 
 // Third-party Imports
 import { BriefcaseBusinessIcon, CalendarDaysIcon, MapPinIcon, UserRoundCheckIcon } from 'lucide-react'
@@ -10,8 +15,12 @@ import { BackgroundRippleEffect } from '@/components/ui/background-ripple'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import UserProfileTabs from '@/views/pages/user-profile/user-profile-tabs'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const UserProfile = () => {
+  const { locale, t } = useLocale()
+  const dateLocale = locale === 'fr' ? fr : enUS
+
   return (
     <div>
       <div className='mb-4 md:mb-6 lg:mb-10'>
@@ -41,14 +50,14 @@ const UserProfile = () => {
                   </span>
                   <span className='inline-flex items-center gap-2'>
                     <CalendarDaysIcon className='size-4.5' />
-                    April 2021
+                    {format(new Date(2021, 3, 1), 'MMMM yyyy', { locale: dateLocale })}
                   </span>
                 </div>
               </div>
 
               <Button className='md:ml-auto md:self-end'>
                 <UserRoundCheckIcon className='size-4' />
-                Connected
+                {t('Connected')}
               </Button>
             </div>
           </CardContent>

@@ -28,6 +28,7 @@ import {
 } from 'recharts'
 
 import { useAdmin } from '@/contexts/AdminContext'
+import { useLocale } from '@/contexts/LocaleContext'
 import { apiFetch } from '@/lib/api'
 
 type UploadedFile = {
@@ -79,14 +80,14 @@ type Analysis = {
 const chartColors = ['#0d9488', '#f59e0b', '#ef4444', '#2563eb', '#8b5cf6', '#64748b']
 const pageSize = 25
 
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-US').format(value)
+function formatNumber(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale).format(value)
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+function formatBytes(bytes: number, locale: string): string {
+  if (bytes < 1024 * 1024) return `${formatNumber(Math.round(bytes / 1024), locale)} KB`
 
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / (1024 * 1024))} MB`
 }
 
 function displayValue(value: unknown): string {
@@ -107,6 +108,8 @@ async function responseMessage(response: Response, fallback: string): Promise<st
 }
 
 export default function DataQualityPage() {
+  const { locale, t } = useLocale()
+  const formatLocale = locale === 'fr' ? 'fr-FR' : 'en-US'
   const { admin, loading: adminLoading } = useAdmin()
   const fileInput = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<UploadedFile | null>(null)
@@ -136,14 +139,14 @@ export default function DataQualityPage() {
         body: JSON.stringify({ keyColumns: keys, outlierMethod: method }),
       })
 
-      if (!response.ok) throw new Error(await responseMessage(response, 'The file could not be analyzed.'))
+      if (!response.ok) throw new Error(await responseMessage(response, t('The file could not be analyzed.')))
       const result = await response.json()
 
       setAnalysis(result.analysis as Analysis)
       setApprovedActions([])
-      setStatus('Analysis completed using the uploaded file. The original has not been changed and no rows were imported into the business database.')
+      setStatus(t('Analysis completed using the uploaded file. The original has not been changed and no rows were imported into the business database.'))
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The analysis failed. Please try again.')
+      setError(caught instanceof Error ? caught.message : t('The analysis failed. Please try again.'))
     } finally {
       setAnalyzing(false)
     }
@@ -154,13 +157,13 @@ export default function DataQualityPage() {
     const extension = candidate.name.split('.').pop()?.toLowerCase()
 
     if (!['csv', 'xlsx', 'xls'].includes(extension || '')) {
-      setError('Choose a CSV, XLSX, or XLS file.')
+      setError(t('Choose a CSV, XLSX, or XLS file.'))
 
       return
     }
 
     if (candidate.size > 50 * 1024 * 1024) {
-      setError('The file is larger than the 50 MB upload limit.')
+      setError(t('The file is larger than the 50 MB upload limit.'))
 
       return
     }
@@ -177,7 +180,7 @@ export default function DataQualityPage() {
       payload.append('file', candidate)
       const response = await apiFetch('/data-quality/files', { method: 'POST', body: payload })
 
-      if (!response.ok) throw new Error(await responseMessage(response, 'The file could not be uploaded.'))
+      if (!response.ok) throw new Error(await responseMessage(response, t('The file could not be uploaded.')))
       const result = await response.json()
       const uploaded = result.file as UploadedFile
 
@@ -185,7 +188,7 @@ export default function DataQualityPage() {
       setKeyColumns([])
       await runAnalysis(uploaded.id, [], outlierMethod)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The upload failed. Please try again.')
+      setError(caught instanceof Error ? caught.message : t('The upload failed. Please try again.'))
     } finally {
       setUploading(false)
     }
@@ -202,7 +205,7 @@ export default function DataQualityPage() {
         body: JSON.stringify({ keyColumns, outlierMethod }),
       })
 
-      if (!response.ok) throw new Error(await responseMessage(response, 'The report could not be generated.'))
+      if (!response.ok) throw new Error(await responseMessage(response, t('The report could not be generated.')))
       const blob = await response.blob()
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
@@ -212,7 +215,7 @@ export default function DataQualityPage() {
       link.click()
       URL.revokeObjectURL(url)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The report could not be generated.')
+      setError(caught instanceof Error ? caught.message : t('The report could not be generated.'))
     } finally {
       setReporting(false)
     }
@@ -229,7 +232,7 @@ export default function DataQualityPage() {
         body: JSON.stringify({ actions: approvedActions, keyColumns, format }),
       })
 
-      if (!response.ok) throw new Error(await responseMessage(response, 'The cleaned file could not be exported.'))
+      if (!response.ok) throw new Error(await responseMessage(response, t('The cleaned file could not be exported.')))
       const blob = await response.blob()
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
@@ -238,9 +241,9 @@ export default function DataQualityPage() {
       link.download = `${file.name.replace(/\.[^.]+$/, '')}-cleaned.${format}`
       link.click()
       URL.revokeObjectURL(url)
-      setStatus(`A cleaned ${format.toUpperCase()} copy has been downloaded. Your original upload remains unchanged.`)
+      setStatus(t('The cleaned copy has been downloaded. Your original upload remains unchanged.'))
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The cleaned file could not be exported.')
+      setError(caught instanceof Error ? caught.message : t('The cleaned file could not be exported.'))
     } finally {
       setExporting(false)
     }
@@ -262,7 +265,7 @@ export default function DataQualityPage() {
     return (
       <div className='flex min-h-96 items-center justify-center text-[#12304A]'>
         <LoaderCircle className='mr-3 size-5 animate-spin' />
-        Loading administrator access…
+        {t('Loading administrator access…')}
       </div>
     )
   }
@@ -271,8 +274,8 @@ export default function DataQualityPage() {
     return (
       <section className='mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center'>
         <ShieldCheck className='mx-auto size-10 text-amber-700' />
-        <h1 className='mt-4 text-xl font-bold text-[#12304A]'>Administrator access required</h1>
-        <p className='mt-2 text-sm text-slate-600'>This file validation workspace is available to super administrators only.</p>
+        <h1 className='mt-4 text-xl font-bold text-[#12304A]'>{t('Administrator access required')}</h1>
+        <p className='mt-2 text-sm text-slate-600'>{t('This file validation workspace is available to super administrators only.')}</p>
       </section>
     )
   }
@@ -302,11 +305,11 @@ export default function DataQualityPage() {
           <div className='max-w-3xl'>
             <div className='inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-100'>
               <ShieldCheck className='size-4' />
-              Private administrator workspace
+              {t('Private administrator workspace')}
             </div>
-            <h1 className='mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl'>Data Quality &amp; File Validation</h1>
+            <h1 className='mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl'>{t('Data Quality & File Validation')}</h1>
             <p className='mt-2 max-w-2xl text-sm leading-6 text-slate-200'>
-              Profile real retail files, uncover data issues, approve the changes you want, and export a cleaned copy.
+              {t('Profile real retail files, uncover data issues, approve the changes you want, and export a cleaned copy.')}
             </p>
           </div>
           {file && (
@@ -318,7 +321,7 @@ export default function DataQualityPage() {
                 className='inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-60'
               >
                 {reporting ? <LoaderCircle className='size-4 animate-spin' /> : <Download className='size-4' />}
-                Quality report
+                {t('Quality report')}
               </button>
             </div>
           )}
@@ -342,7 +345,7 @@ export default function DataQualityPage() {
         <div role='status' className='flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950'>
           <AlertTriangle className='mt-0.5 size-5 shrink-0' />
           <span>
-            Validation warning: {formatNumber(analysis.totalIssues)} data quality issue(s) were found. Review the findings and approve any cleaning actions before exporting.
+            {t('Validation warning')}: {formatNumber(analysis.totalIssues, formatLocale)} {t('data quality issue(s) were found. Review the findings and approve any cleaning actions before exporting.')}
           </span>
         </div>
       )}
@@ -378,15 +381,15 @@ export default function DataQualityPage() {
               {uploading || analyzing ? <LoaderCircle className='size-7 animate-spin' /> : <UploadCloud className='size-7' />}
             </div>
             <div className='min-w-0 flex-1'>
-              <h2 className='text-lg font-bold text-[#12304A]'>Upload a dataset for validation</h2>
+              <h2 className='text-lg font-bold text-[#12304A]'>{t('Upload a dataset for validation')}</h2>
               <p className='mt-1 text-sm leading-6 text-slate-600'>
-                Drag and drop a file here, or browse from your computer. CSV, XLSX and XLS · up to 50 MB, 1,000,000 rows and 250 columns.
+                {t('Drag and drop a file here, or browse from your computer. CSV, XLSX and XLS · up to 50 MB, 1,000,000 rows and 250 columns.')}
               </p>
               {file && (
                 <div className='mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700'>
                   <FileSpreadsheet className='size-4 text-[#0D9488]' />
                   <span className='max-w-full truncate font-semibold'>{file.name}</span>
-                  <span className='text-slate-500'>{formatBytes(file.size)}</span>
+                  <span className='text-slate-500'>{formatBytes(file.size, formatLocale)}</span>
                 </div>
               )}
             </div>
@@ -397,7 +400,7 @@ export default function DataQualityPage() {
               className='inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#12304A] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1d496b] disabled:cursor-not-allowed disabled:opacity-60'
             >
               <FileText className='size-4' />
-              Browse files
+              {t('Browse files')}
             </button>
           </div>
         </div>
@@ -408,12 +411,12 @@ export default function DataQualityPage() {
               <FileCheck2 className='size-5' />
             </div>
             <div>
-              <h2 className='font-bold text-[#12304A]'>Validation controls</h2>
-              <p className='text-xs text-slate-500'>Choose the rules used for this file</p>
+              <h2 className='font-bold text-[#12304A]'>{t('Validation controls')}</h2>
+              <p className='text-xs text-slate-500'>{t('Choose the rules used for this file')}</p>
             </div>
           </div>
           <label className='mt-5 block text-sm font-semibold text-slate-700' htmlFor='outlier-method'>
-            Statistical outlier method
+            {t('Statistical outlier method')}
           </label>
           <select
             id='outlier-method'
@@ -421,12 +424,12 @@ export default function DataQualityPage() {
             onChange={(event) => setOutlierMethod(event.target.value as typeof outlierMethod)}
             className='mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-emerald-100'
           >
-            <option value='both'>IQR + Z-score</option>
-            <option value='iqr'>IQR only</option>
-            <option value='z_score'>Z-score only (|z| &gt; 3)</option>
+            <option value='both'>{t('IQR + Z-score')}</option>
+            <option value='iqr'>{t('IQR only')}</option>
+            <option value='z_score'>{t('Z-score only (|z| > 3)')}</option>
           </select>
           <p className='mt-3 text-xs leading-5 text-slate-500'>
-            Select one or more columns below as a unique key, then rerun the analysis to check repeated key values.
+            {t('Select one or more columns below as a unique key, then rerun the analysis to check repeated key values.')}
           </p>
         </aside>
       </section>
@@ -434,19 +437,19 @@ export default function DataQualityPage() {
       {analyzing && (
         <div className='flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900'>
           <LoaderCircle className='size-5 animate-spin' />
-          Pandas is profiling the uploaded file and checking its actual values…
+          {t('Pandas is profiling the uploaded file and checking its actual values…')}
         </div>
       )}
 
       {analysis && (
         <>
-          <section aria-label='Quality KPIs' className='grid grid-cols-2 gap-4 xl:grid-cols-5'>
+          <section aria-label={t('Quality KPIs')} className='grid grid-cols-2 gap-4 xl:grid-cols-5'>
             {[
-              { label: 'Quality score', value: `${analysis.profile.qualityScore}%`, detail: 'Based on detected issues', valueClass: scoreColor },
-              { label: 'Rows', value: formatNumber(analysis.profile.rows), detail: 'Uploaded data rows', valueClass: 'text-[#12304A]' },
-              { label: 'Columns', value: formatNumber(analysis.profile.columns), detail: 'Detected fields', valueClass: 'text-[#12304A]' },
-              { label: 'Issues found', value: formatNumber(analysis.totalIssues), detail: `${formatNumber(analysis.displayedIssueCount)} shown`, valueClass: analysis.totalIssues ? 'text-amber-700' : 'text-emerald-700' },
-              { label: 'Missing values', value: formatNumber(analysis.profile.nullValues), detail: `${formatNumber(analysis.profile.duplicateRows)} duplicate rows`, valueClass: analysis.profile.nullValues ? 'text-red-700' : 'text-emerald-700' },
+              { label: t('Quality score'), value: `${analysis.profile.qualityScore}%`, detail: t('Based on detected issues'), valueClass: scoreColor },
+              { label: t('Rows'), value: formatNumber(analysis.profile.rows, formatLocale), detail: t('Uploaded data rows'), valueClass: 'text-[#12304A]' },
+              { label: t('Columns'), value: formatNumber(analysis.profile.columns, formatLocale), detail: t('Detected fields'), valueClass: 'text-[#12304A]' },
+              { label: t('Issues found'), value: formatNumber(analysis.totalIssues, formatLocale), detail: `${formatNumber(analysis.displayedIssueCount, formatLocale)} ${t('shown')}`, valueClass: analysis.totalIssues ? 'text-amber-700' : 'text-emerald-700' },
+              { label: t('Missing values'), value: formatNumber(analysis.profile.nullValues, formatLocale), detail: `${formatNumber(analysis.profile.duplicateRows, formatLocale)} ${t('duplicate rows')}`, valueClass: analysis.profile.nullValues ? 'text-red-700' : 'text-emerald-700' },
             ].map((item) => (
               <article key={item.label} className='rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5'>
                 <p className='text-xs font-semibold tracking-wide text-slate-500 uppercase'>{item.label}</p>
@@ -459,10 +462,10 @@ export default function DataQualityPage() {
           <div className='flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950 sm:flex-row sm:items-start'>
             <CheckCircle2 className='mt-0.5 size-5 shrink-0' />
             <div>
-              <p className='font-semibold'>Analysis is based on the uploaded file.</p>
+              <p className='font-semibold'>{t('Analysis is based on the uploaded file.')}</p>
               <p className='mt-1 text-emerald-900'>
-                The original file is preserved in private storage. No uploaded records are added to the main database.
-                {analysis.sheetName ? ` First worksheet analyzed: ${analysis.sheetName}.` : ''}
+                {t('The original file is preserved in private storage. No uploaded records are added to the main database.')}
+                {analysis.sheetName ? ` ${t('First worksheet analyzed')}: ${analysis.sheetName}.` : ''}
               </p>
             </div>
           </div>
@@ -470,8 +473,8 @@ export default function DataQualityPage() {
           <section className='grid gap-5 xl:grid-cols-2'>
             <article className='rounded-2xl border border-slate-200 bg-white p-5 shadow-sm'>
               <div className='mb-4'>
-                <h2 className='font-bold text-[#12304A]'>Issues by type</h2>
-                <p className='text-xs text-slate-500'>Counts are computed from the full dataset</p>
+                <h2 className='font-bold text-[#12304A]'>{t('Issues by type')}</h2>
+                <p className='text-xs text-slate-500'>{t('Counts are computed from the full dataset')}</p>
               </div>
               {issueChartData.length ? (
                 <ResponsiveContainer width='100%' height={270}>
@@ -480,17 +483,17 @@ export default function DataQualityPage() {
                     <XAxis dataKey='type' angle={-25} textAnchor='end' interval={0} height={60} tick={{ fontSize: 10 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                     <Tooltip />
-                    <Bar dataKey='count' name='Issues' fill='#0D9488' radius={[5, 5, 0, 0]} />
+                    <Bar dataKey='count' name={t('Issues')} fill='#0D9488' radius={[5, 5, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className='flex h-[270px] items-center justify-center text-sm text-slate-500'>No issues detected in this file.</div>
+                <div className='flex h-[270px] items-center justify-center text-sm text-slate-500'>{t('No issues detected in this file.')}</div>
               )}
             </article>
             <article className='rounded-2xl border border-slate-200 bg-white p-5 shadow-sm'>
               <div className='mb-4'>
-                <h2 className='font-bold text-[#12304A]'>Detected data types</h2>
-                <p className='text-xs text-slate-500'>Column type distribution from Pandas profiling</p>
+                <h2 className='font-bold text-[#12304A]'>{t('Detected data types')}</h2>
+                <p className='text-xs text-slate-500'>{t('Column type distribution from Pandas profiling')}</p>
               </div>
               {typeChartData.length ? (
                 <ResponsiveContainer width='100%' height={270}>
@@ -504,7 +507,7 @@ export default function DataQualityPage() {
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <div className='flex h-[270px] items-center justify-center text-sm text-slate-500'>No columns to profile.</div>
+                <div className='flex h-[270px] items-center justify-center text-sm text-slate-500'>{t('No columns to profile.')}</div>
               )}
             </article>
           </section>
@@ -512,8 +515,8 @@ export default function DataQualityPage() {
           <section className='rounded-2xl border border-slate-200 bg-white p-5 shadow-sm'>
             <div className='flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between'>
               <div>
-                <h2 className='text-lg font-bold text-[#12304A]'>Column profile &amp; key selection</h2>
-                <p className='mt-1 text-sm text-slate-500'>Select one or more columns to detect non-unique records.</p>
+                <h2 className='text-lg font-bold text-[#12304A]'>{t('Column profile & key selection')}</h2>
+                <p className='mt-1 text-sm text-slate-500'>{t('Select one or more columns to detect non-unique records.')}</p>
               </div>
               <button
                 type='button'
@@ -522,19 +525,19 @@ export default function DataQualityPage() {
                 className='inline-flex items-center justify-center gap-2 rounded-lg bg-[#0D9488] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50'
               >
                 {analyzing ? <LoaderCircle className='size-4 animate-spin' /> : <FileCheck2 className='size-4' />}
-                Run analysis
+                {t('Run analysis')}
               </button>
             </div>
             <div className='mt-5 overflow-x-auto'>
               <table className='w-full min-w-[760px] text-left text-sm'>
                 <thead className='bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase'>
                   <tr>
-                    <th className='px-3 py-3'>Key</th>
-                    <th className='px-3 py-3'>Column</th>
-                    <th className='px-3 py-3'>Inferred type</th>
-                    <th className='px-3 py-3 text-right'>Unique</th>
-                    <th className='px-3 py-3 text-right'>Missing</th>
-                    <th className='px-3 py-3'>Sample values</th>
+                    <th className='px-3 py-3'>{t('Key')}</th>
+                    <th className='px-3 py-3'>{t('Column')}</th>
+                    <th className='px-3 py-3'>{t('Inferred type')}</th>
+                    <th className='px-3 py-3 text-right'>{t('Unique')}</th>
+                    <th className='px-3 py-3 text-right'>{t('Missing')}</th>
+                    <th className='px-3 py-3'>{t('Sample values')}</th>
                   </tr>
                 </thead>
                 <tbody className='divide-y divide-slate-100'>
@@ -543,7 +546,7 @@ export default function DataQualityPage() {
                       <td className='px-3 py-3'>
                         <input
                           type='checkbox'
-                          aria-label={`Use ${column.name} as a key`}
+                          aria-label={t('Use column as a key')}
                           checked={keyColumns.includes(column.name)}
                           onChange={() => toggleKey(column.name)}
                           className='size-4 accent-[#0D9488]'
@@ -551,10 +554,10 @@ export default function DataQualityPage() {
                       </td>
                       <td className='px-3 py-3 font-semibold text-[#12304A]'>{column.name}</td>
                       <td className='px-3 py-3 text-slate-600'>{column.dataType}</td>
-                      <td className='px-3 py-3 text-right tabular-nums'>{formatNumber(column.uniqueCount)}</td>
+                      <td className='px-3 py-3 text-right tabular-nums'>{formatNumber(column.uniqueCount, formatLocale)}</td>
                       <td className='px-3 py-3 text-right tabular-nums'>
                         <span className={column.nullCount ? 'font-semibold text-red-700' : 'text-slate-600'}>
-                          {formatNumber(column.nullCount)} ({column.missingPercent}%)
+                          {formatNumber(column.nullCount, formatLocale)} ({column.missingPercent}%)
                         </span>
                       </td>
                       <td className='max-w-64 truncate px-3 py-3 text-xs text-slate-500'>{column.samples.map(displayValue).join(', ') || '—'}</td>
@@ -564,18 +567,18 @@ export default function DataQualityPage() {
               </table>
             </div>
             {keyColumns.length > 0 && (
-              <p className='mt-3 text-xs text-slate-500'>Selected key: {keyColumns.join(' + ')}</p>
+              <p className='mt-3 text-xs text-slate-500'>{t('Selected key')}: {keyColumns.join(' + ')}</p>
             )}
           </section>
 
           <section className='rounded-2xl border border-slate-200 bg-white p-5 shadow-sm'>
             <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
               <div>
-                <h2 className='text-lg font-bold text-[#12304A]'>Detected issues</h2>
-                <p className='mt-1 text-sm text-slate-500'>Showing actual row-level findings from the uploaded file.</p>
+                <h2 className='text-lg font-bold text-[#12304A]'>{t('Detected issues')}</h2>
+                <p className='mt-1 text-sm text-slate-500'>{t('Showing actual row-level findings from the uploaded file.')}</p>
               </div>
               <label className='text-sm font-medium text-slate-600'>
-                Filter
+                {t('Filter')}
                 <select
                   value={issueFilter}
                   onChange={(event) => {
@@ -584,7 +587,7 @@ export default function DataQualityPage() {
                   }}
                   className='ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm'
                 >
-                  <option value='all'>All issue types</option>
+                  <option value='all'>{t('All issue types')}</option>
                   {Object.keys(analysis.issueCounts).map((type) => (
                     <option key={type} value={type}>{type}</option>
                   ))}
@@ -594,25 +597,25 @@ export default function DataQualityPage() {
             {analysis.issuesTruncated && (
               <div className='mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900'>
                 <AlertTriangle className='mt-0.5 size-4 shrink-0' />
-                Displaying the first {formatNumber(analysis.displayedIssueCount)} findings for performance. Issue totals include the complete dataset.
+                {t('Displaying the first')} {formatNumber(analysis.displayedIssueCount, formatLocale)} {t('findings for performance. Issue totals include the complete dataset.')}
               </div>
             )}
             <div className='mt-4 overflow-x-auto'>
               <table className='w-full min-w-[780px] text-left text-sm'>
                 <thead className='bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase'>
                   <tr>
-                    <th className='px-3 py-3'>Column</th>
-                    <th className='px-3 py-3'>Row</th>
-                    <th className='px-3 py-3'>Detected value</th>
-                    <th className='px-3 py-3'>Issue type</th>
-                    <th className='px-3 py-3'>Severity</th>
+                    <th className='px-3 py-3'>{t('Column')}</th>
+                    <th className='px-3 py-3'>{t('Row')}</th>
+                    <th className='px-3 py-3'>{t('Detected value')}</th>
+                    <th className='px-3 py-3'>{t('Issue type')}</th>
+                    <th className='px-3 py-3'>{t('Severity')}</th>
                   </tr>
                 </thead>
                 <tbody className='divide-y divide-slate-100'>
                   {visibleIssues.map((issue, index) => (
                     <tr key={`${issue.rowNumber}-${issue.type}-${issue.column}-${index}`} className='hover:bg-slate-50/70'>
                       <td className='px-3 py-3 font-medium text-[#12304A]'>{issue.column}</td>
-                      <td className='px-3 py-3 tabular-nums text-slate-600'>{formatNumber(issue.rowNumber)}</td>
+                      <td className='px-3 py-3 tabular-nums text-slate-600'>{formatNumber(issue.rowNumber, formatLocale)}</td>
                       <td className='max-w-sm truncate px-3 py-3 font-mono text-xs text-slate-600' title={displayValue(issue.value)}>
                         {displayValue(issue.value)}
                       </td>
@@ -631,13 +634,13 @@ export default function DataQualityPage() {
                     </tr>
                   ))}
                   {visibleIssues.length === 0 && (
-                    <tr><td colSpan={5} className='px-3 py-10 text-center text-sm text-slate-500'>No findings match this filter.</td></tr>
+                    <tr><td colSpan={5} className='px-3 py-10 text-center text-sm text-slate-500'>{t('No findings match this filter.')}</td></tr>
                   )}
                 </tbody>
               </table>
             </div>
             <div className='mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm text-slate-600'>
-              <span>{filteredIssues.length ? `Page ${issuePage + 1} of ${pageCount}` : 'No findings'}</span>
+              <span>{filteredIssues.length ? `${t('Page')} ${formatNumber(issuePage + 1, formatLocale)} ${t('of')} ${formatNumber(pageCount, formatLocale)}` : t('No findings')}</span>
               <div className='flex gap-2'>
                 <button
                   type='button'
@@ -645,7 +648,7 @@ export default function DataQualityPage() {
                   disabled={issuePage === 0}
                   className='rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40'
                 >
-                  Previous
+                  {t('Previous')}
                 </button>
                 <button
                   type='button'
@@ -653,7 +656,7 @@ export default function DataQualityPage() {
                   disabled={issuePage >= pageCount - 1}
                   className='rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40'
                 >
-                  Next
+                  {t('Next')}
                 </button>
               </div>
             </div>
@@ -661,8 +664,8 @@ export default function DataQualityPage() {
 
           <section className='grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]'>
             <article className='rounded-2xl border border-slate-200 bg-white p-5 shadow-sm'>
-              <h2 className='text-lg font-bold text-[#12304A]'>Cleaning suggestions</h2>
-              <p className='mt-1 text-sm text-slate-500'>Nothing is changed until you select and approve a suggestion.</p>
+              <h2 className='text-lg font-bold text-[#12304A]'>{t('Cleaning suggestions')}</h2>
+              <p className='mt-1 text-sm text-slate-500'>{t('Nothing is changed until you select and approve a suggestion.')}</p>
               {analysis.suggestions.length ? (
                 <div className='mt-4 space-y-3'>
                   {analysis.suggestions.map((suggestion) => (
@@ -675,19 +678,19 @@ export default function DataQualityPage() {
                       />
                       <span className='min-w-0 flex-1'>
                         <span className='block text-sm font-semibold text-[#12304A]'>{suggestion.label}</span>
-                        <span className='mt-1 block text-xs text-slate-500'>Up to {formatNumber(suggestion.affectedCount)} affected value(s)</span>
+                        <span className='mt-1 block text-xs text-slate-500'>{t('Up to')} {formatNumber(suggestion.affectedCount, formatLocale)} {t('affected value(s)')}</span>
                       </span>
                     </label>
                   ))}
                 </div>
               ) : (
-                <p className='mt-4 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800'>No cleaning suggestions are needed for this dataset.</p>
+                <p className='mt-4 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800'>{t('No cleaning suggestions are needed for this dataset.')}</p>
               )}
             </article>
             <article className='rounded-2xl border border-slate-200 bg-white p-5 shadow-sm'>
-              <h2 className='text-lg font-bold text-[#12304A]'>Export cleaned copy</h2>
+              <h2 className='text-lg font-bold text-[#12304A]'>{t('Export cleaned copy')}</h2>
               <p className='mt-1 text-sm leading-6 text-slate-500'>
-                Choose an export format after approving at least one suggested action. The uploaded original remains untouched.
+                {t('Choose an export format after approving at least one suggested action. The uploaded original remains untouched.')}
               </p>
               <div className='mt-5 grid gap-3'>
                 <button
@@ -697,7 +700,7 @@ export default function DataQualityPage() {
                   className='inline-flex items-center justify-center gap-2 rounded-xl bg-[#12304A] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1d496b] disabled:cursor-not-allowed disabled:opacity-50'
                 >
                   {exporting ? <LoaderCircle className='size-4 animate-spin' /> : <Download className='size-4' />}
-                  Export as CSV
+                  {t('Export as CSV')}
                 </button>
                 <button
                   type='button'
@@ -706,11 +709,11 @@ export default function DataQualityPage() {
                   className='inline-flex items-center justify-center gap-2 rounded-xl border border-[#0D9488] bg-white px-4 py-3 text-sm font-semibold text-[#0D766D] transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50'
                 >
                   {exporting ? <LoaderCircle className='size-4 animate-spin' /> : <FileSpreadsheet className='size-4' />}
-                  Export as Excel
+                  {t('Export as Excel')}
                 </button>
               </div>
               <p className='mt-4 text-xs leading-5 text-slate-500'>
-                Uploads stay isolated from the main retail database and are never imported automatically.
+                {t('Uploads stay isolated from the main retail database and are never imported automatically.')}
               </p>
             </article>
           </section>

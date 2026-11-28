@@ -1,3 +1,5 @@
+'use client'
+
 // Next Imports
 import Link from 'next/link'
 
@@ -6,6 +8,7 @@ import { ChevronLeftIcon } from 'lucide-react'
 
 // Component Import
 import Logo from '@/components/shared/Logo'
+import { useLocale } from '@/contexts/LocaleContext'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import ForgotPasswordForm from '@/views/pages/auth/forgot-password/forgot-password-form'
@@ -14,6 +17,8 @@ import ForgotPasswordForm from '@/views/pages/auth/forgot-password/forgot-passwo
 import AuthBackgroundShape from '@/assets/svg/auth-background-shape'
 
 const ForgotPassword = () => {
+  const { t } = useLocale()
+
   return (
     <div className='relative flex h-auto min-h-screen items-center justify-center overflow-x-hidden px-4 py-10 sm:px-6 lg:px-8'>
       <div className='absolute'>
@@ -27,9 +32,9 @@ const ForgotPassword = () => {
           </Link>
 
           <div>
-            <CardTitle className='mb-1.5 text-2xl font-semibold'>Forgot Password?</CardTitle>
+            <CardTitle className='mb-1.5 text-2xl font-semibold'>{t('Forgot Password?')}</CardTitle>
             <CardDescription className='text-base'>
-              Enter your email and we&apos;ll send you instructions to reset your password
+              {t("Enter your email and we'll send you instructions to reset your password")}
             </CardDescription>
           </div>
         </CardHeader>
@@ -45,7 +50,7 @@ const ForgotPassword = () => {
             nativeButton={false}
           >
             <ChevronLeftIcon className='size-5 transition-transform duration-200 group-hover:-translate-x-0.5' />
-            Back to login
+            {t('Back to login')}
           </Button>
         </CardContent>
       </Card>

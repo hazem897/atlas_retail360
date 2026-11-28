@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const requirements = [
   { regex: /.{12,}/, text: 'At least 12 characters' },
@@ -26,6 +27,7 @@ const requirements = [
 ]
 
 const EmailPass = () => {
+  const { t } = useLocale()
   const [isVisible, setIsVisible] = useState(false)
 
   const [password, setPassword] = useState('')
@@ -64,8 +66,8 @@ const EmailPass = () => {
     <div className='grid grid-cols-1 gap-10 lg:grid-cols-3'>
       {/* Vertical Tabs List */}
       <div className='flex flex-col space-y-1'>
-        <h3 className='text-base font-semibold'>Email & Password</h3>
-        <p className='text-muted-foreground text-sm'>Manage your email and password settings.</p>
+        <h3 className='text-base font-semibold'>{t('Email & Password')}</h3>
+        <p className='text-muted-foreground text-sm'>{t('Manage your email and password settings.')}</p>
       </div>
 
       {/* Content */}
@@ -73,25 +75,25 @@ const EmailPass = () => {
         <form className='mx-auto space-y-6'>
           <div className='w-full space-y-2'>
             <Label htmlFor='email' className='gap-1'>
-              Email<span className='text-destructive'>*</span>
+              {t('Email')}<span className='text-destructive'>*</span>
             </Label>
             <InputGroup>
-              <InputGroupInput id='email' type='email' placeholder='Email address' required />
+              <InputGroupInput id='email' type='email' placeholder={t('Email address')} required />
               <InputGroupAddon align='inline-end' className='pr-2.75'>
                 <MailIcon className='size-4' />
-                <span className='sr-only'>Email</span>
+                <span className='sr-only'>{t('Email')}</span>
               </InputGroupAddon>
             </InputGroup>
           </div>
           <div className='w-full space-y-2'>
             <Label htmlFor='current-password' className='gap-1'>
-              Current Password<span className='text-destructive'>*</span>
+              {t('Current Password')}<span className='text-destructive'>*</span>
             </Label>
             <InputGroup>
               <InputGroupInput
                 id='current-password'
                 type={isVisible ? 'text' : 'password'}
-                placeholder='Password'
+                placeholder={t('Password')}
                 required
               />
               <InputGroupAddon align='inline-end' className='pr-1.5'>
@@ -102,20 +104,20 @@ const EmailPass = () => {
                   className='text-muted-foreground focus-visible:ring-ring/50 rounded-l-none hover:bg-transparent'
                 >
                   {isVisible ? <EyeOffIcon /> : <EyeIcon />}
-                  <span className='sr-only'>{isVisible ? 'Hide password' : 'Show password'}</span>
+                  <span className='sr-only'>{t(isVisible ? 'Hide password' : 'Show password')}</span>
                 </Button>
               </InputGroupAddon>
             </InputGroup>
           </div>
           <div className='w-full space-y-2'>
             <Label htmlFor='new-password' className='gap-1'>
-              New Password<span className='text-destructive'>*</span>
+              {t('New Password')}<span className='text-destructive'>*</span>
             </Label>
             <InputGroup className='mb-3'>
               <InputGroupInput
                 id='new-password'
                 type={isVisible ? 'text' : 'password'}
-                placeholder='Password'
+                placeholder={t('Password')}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
@@ -128,7 +130,7 @@ const EmailPass = () => {
                   className='text-muted-foreground focus-visible:ring-ring/50 rounded-l-none hover:bg-transparent'
                 >
                   {isVisible ? <EyeOffIcon /> : <EyeIcon />}
-                  <span className='sr-only'>{isVisible ? 'Hide password' : 'Show password'}</span>
+                  <span className='sr-only'>{t(isVisible ? 'Hide password' : 'Show password')}</span>
                 </Button>
               </InputGroupAddon>
             </InputGroup>
@@ -145,7 +147,9 @@ const EmailPass = () => {
               ))}
             </div>
 
-            <p className='text-foreground text-sm font-medium'>{getText(strengthScore)}. Must contain :</p>
+            <p className='text-foreground text-sm font-medium'>
+              {t(getText(strengthScore))}. {t('Must contain :')}
+            </p>
 
             <ul className='mb-4 space-y-1.5'>
               {strength.map((req, index) => (
@@ -158,8 +162,10 @@ const EmailPass = () => {
                   <span
                     className={cn('text-xs', req.met ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground')}
                   >
-                    {req.text}
-                    <span className='sr-only'>{req.met ? ' - Requirement met' : ' - Requirement not met'}</span>
+                    {t(req.text)}
+                    <span className='sr-only'>
+                      {req.met ? t(' - Requirement met') : t(' - Requirement not met')}
+                    </span>
                   </span>
                 </li>
               ))}
@@ -168,7 +174,7 @@ const EmailPass = () => {
 
           <div className='mt-6 flex justify-end'>
             <Button type='submit' className='max-sm:w-full'>
-              Save Changes
+              {t('Save Changes')}
             </Button>
           </div>
         </form>

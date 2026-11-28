@@ -10,21 +10,16 @@ import { parseAsString, useQueryState } from 'nuqs'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import UserGeneral from '@/views/pages/user-settings/general'
 import Workspace from '@/views/pages/user-settings/workspace'
-
-const tabs = [
-  {
-    name: 'General',
-    value: 'general',
-    content: <UserGeneral />
-  },
-  {
-    name: 'Workspace',
-    value: 'workspace',
-    content: <Workspace />
-  }
-]
+import { useLocale } from '@/contexts/LocaleContext'
 
 const UserSettingsTabs = () => {
+  const { t } = useLocale()
+
+  const tabs = [
+    { name: 'General', value: 'general', content: <UserGeneral /> },
+    { name: 'Workspace', value: 'workspace', content: <Workspace /> }
+  ]
+
   const [activeSetting, setActiveSetting] = useQueryState(
     'setting',
     parseAsString.withDefault('general').withOptions({
@@ -58,7 +53,7 @@ const UserSettingsTabs = () => {
                 value={tab.value}
                 className='not-data-active:hover:group-data-horizontal/tabs:after:bg-muted-foreground/30 shrink-0 border-0 group-data-horizontal/tabs:after:bottom-[-0.5px] not-data-active:hover:group-data-horizontal/tabs:after:opacity-100 sm:flex-0'
               >
-                {tab.name}
+                {t(tab.name)}
               </TabsTrigger>
             ))}
           </TabsList>

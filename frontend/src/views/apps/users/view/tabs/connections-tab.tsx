@@ -21,6 +21,7 @@ import { Switch } from '@/components/ui/switch'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 interface BrandItem {
   image?: string
@@ -115,6 +116,8 @@ export interface ConnectionsTabProps {
 }
 
 export function ConnectionsTab({ user }: ConnectionsTabProps) {
+  const { t } = useLocale()
+
   const [integrationToggles, setIntegrationToggles] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(CONNECTED_INTEGRATIONS.map(integration => [integration.id, integration.enabled ?? false]))
   )
@@ -125,8 +128,8 @@ export function ConnectionsTab({ user }: ConnectionsTabProps) {
     <div className='space-y-6'>
       <Card className='gap-0 py-0'>
         <CardHeader className='border-b px-6 py-4!'>
-          <CardTitle className='text-base'>Connected Accounts</CardTitle>
-          <p className='text-muted-foreground text-sm'>Display content from your connected accounts on your site</p>
+          <CardTitle className='text-base'>{t('Connected Accounts')}</CardTitle>
+          <p className='text-muted-foreground text-sm'>{t('Display content from your connected accounts on your site')}</p>
         </CardHeader>
         <CardContent className='px-0 pb-0'>
           <div className='divide-y'>
@@ -136,13 +139,13 @@ export function ConnectionsTab({ user }: ConnectionsTabProps) {
                   <BrandAvatar item={integration} alt={integration.name} />
                   <div className='min-w-0'>
                     <p className='font-medium'>{integration.name}</p>
-                    <p className='text-muted-foreground text-sm'>{integration.description}</p>
+                    <p className='text-muted-foreground text-sm'>{t(integration.description)}</p>
                   </div>
                 </div>
                 <Switch
                   checked={integrationToggles[integration.id] ?? false}
                   onCheckedChange={value => setIntegrationToggles(prev => ({ ...prev, [integration.id]: value }))}
-                  aria-label={`Toggle ${integration.name}`}
+                  aria-label={t('Toggle account')}
                 />
               </div>
             ))}
@@ -152,8 +155,8 @@ export function ConnectionsTab({ user }: ConnectionsTabProps) {
 
       <Card className='gap-0 py-0'>
         <CardHeader className='border-b px-6 py-4!'>
-          <CardTitle className='text-base'>Social Accounts</CardTitle>
-          <p className='text-muted-foreground text-sm'>Display content from social accounts on your site</p>
+          <CardTitle className='text-base'>{t('Social Accounts')}</CardTitle>
+          <p className='text-muted-foreground text-sm'>{t('Display content from social accounts on your site')}</p>
         </CardHeader>
         <CardContent className='px-0 pb-0'>
           <div className='divide-y'>
@@ -177,7 +180,7 @@ export function ConnectionsTab({ user }: ConnectionsTabProps) {
                           {getSocialHandle(linkedAccount.url)}
                         </a>
                       ) : (
-                        <p className='text-muted-foreground text-sm'>Not Connected</p>
+                        <p className='text-muted-foreground text-sm'>{t('Not Connected')}</p>
                       )}
                     </div>
                   </div>
@@ -190,7 +193,7 @@ export function ConnectionsTab({ user }: ConnectionsTabProps) {
                         ? 'bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive'
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     )}
-                    aria-label={isConnected ? `Disconnect ${account.label}` : `Connect ${account.label}`}
+                    aria-label={isConnected ? t('Disconnect account') : t('Connect account')}
                   >
                     {isConnected ? <Trash2Icon className='size-4.5' /> : <LinkIcon className='size-4.5' />}
                   </Button>

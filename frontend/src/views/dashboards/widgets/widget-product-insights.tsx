@@ -7,6 +7,7 @@ import { Bar, BarChart } from 'recharts'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
 import { Separator } from '@/components/ui/separator'
+import { useLocale } from '@/contexts/LocaleContext'
 
 // Product reached data
 const productReachChartData = [
@@ -41,14 +42,23 @@ const orderPlacedChartConfig = {
 } satisfies ChartConfig
 
 const ProductInsightsCard = ({ className }: { className?: string }) => {
+  const { locale, t } = useLocale()
+  const formatLocale = locale === 'fr' ? 'fr-FR' : 'en-US'
+  const productConfig = { ...productReachChartConfig, reached: { ...productReachChartConfig.reached, label: t('Reached') } }
+  const ordersConfig = { ...orderPlacedChartConfig, orders: { ...orderPlacedChartConfig.orders, label: t('Orders') } }
+
   return (
     <Card className={className}>
       <CardHeader className='flex justify-between'>
         <div className='flex flex-col gap-1'>
-          <span className='text-lg font-semibold'>Product insight</span>
-          <span className='text-muted-foreground text-sm'>Published on 12 MAY 2025 - 6:10 PM</span>
+          <span className='text-lg font-semibold'>{t('Product insight')}</span>
+          <span className='text-muted-foreground text-sm'>
+            {new Intl.DateTimeFormat(formatLocale, { dateStyle: 'medium', timeStyle: 'short' }).format(
+              new Date(2025, 4, 12, 18, 10)
+            )}
+          </span>
         </div>
-        <img src='/images/widgets/image-7.webp' alt='Product' className='w-20.5 rounded-md' />
+        <img src='/images/widgets/image-7.webp' alt={t('Product')} className='w-20.5 rounded-md' />
       </CardHeader>
       <CardContent>
         <Separator />
@@ -56,10 +66,10 @@ const ProductInsightsCard = ({ className }: { className?: string }) => {
       <CardContent className='space-y-4'>
         <div className='flex items-center justify-between gap-1'>
           <div className='flex flex-col gap-1'>
-            <span className='text-xs'>Product reached</span>
+            <span className='text-xs'>{t('Product reached')}</span>
             <span className='text-2xl font-semibold'>21,153</span>
           </div>
-          <ChartContainer config={productReachChartConfig} className='min-h-13 max-w-18'>
+          <ChartContainer config={productConfig} className='min-h-13 max-w-18'>
             <BarChart accessibilityLayer data={productReachChartData} barSize={8}>
               <Bar dataKey='reached' fill='var(--color-reached)' radius={2} />
             </BarChart>
@@ -68,10 +78,10 @@ const ProductInsightsCard = ({ className }: { className?: string }) => {
 
         <div className='flex items-center justify-between gap-1'>
           <div className='flex flex-col gap-1'>
-            <span className='text-xs'>Order placed </span>
+            <span className='text-xs'>{t('Order placed')}</span>
             <span className='text-2xl font-semibold'>2,123</span>
           </div>
-          <ChartContainer config={orderPlacedChartConfig} className='min-h-13 max-w-18'>
+          <ChartContainer config={ordersConfig} className='min-h-13 max-w-18'>
             <BarChart accessibilityLayer data={orderPlacedChartData} barSize={8}>
               <Bar dataKey='orders' fill='var(--color-orders)' radius={2} />
             </BarChart>

@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import { EllipsisVerticalIcon, MailIcon, UserPlus2Icon, UserRoundCheckIcon } from 'lucide-react'
 
@@ -17,10 +19,13 @@ import { Separator } from '@/components/ui/separator'
 
 // Data Imports
 import { db } from '@/fake-db/pages/user-profile'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const { connectionCardActions, connectionCards } = db
 
 function ConnectionsCard() {
+  const { t } = useLocale()
+
   return (
     <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
       {connectionCards.map(connection => (
@@ -34,13 +39,13 @@ function ConnectionsCard() {
                 render={<Button variant='ghost' size='icon' className='text-muted-foreground size-8 rounded-full' />}
               >
                 <EllipsisVerticalIcon className='size-4' />
-                <span className='sr-only'>Open {connection.name} actions</span>
+                <span className='sr-only'>{t('Open')} {connection.name} {t('actions')}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align='end' className='w-44'>
                 <DropdownMenuGroup>
                   {connectionCardActions.map(action => (
                     <DropdownMenuItem key={action} variant={action === 'Delete' ? 'destructive' : 'default'}>
-                      {action}
+                      {t(action)}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuGroup>
@@ -71,24 +76,24 @@ function ConnectionsCard() {
           <CardContent className='flex w-full items-center justify-evenly gap-4'>
             <div className='text-center'>
               <p className='text-lg font-medium'>{connection.stats.projects}</p>
-              <p className='text-muted-foreground text-base'>Projects</p>
+              <p className='text-muted-foreground text-base'>{t('Projects')}</p>
             </div>
             <Separator orientation='vertical' />
             <div className='text-center'>
               <p className='text-lg font-medium'>{connection.stats.tasks}</p>
-              <p className='text-muted-foreground text-base'>Tasks</p>
+              <p className='text-muted-foreground text-base'>{t('Tasks')}</p>
             </div>
             <Separator orientation='vertical' />
             <div className='text-center'>
               <p className='text-lg font-medium'>{connection.stats.connections}</p>
-              <p className='text-muted-foreground text-base'>Connections</p>
+              <p className='text-muted-foreground text-base'>{t('Connections')}</p>
             </div>
           </CardContent>
 
           <CardContent className='flex items-center gap-4'>
             <Button variant={connection.isConnected ? 'default' : 'outline'}>
               {connection.isConnected ? <UserRoundCheckIcon /> : <UserPlus2Icon />}
-              {connection.isConnected ? 'Connected' : 'Connect'}
+              {connection.isConnected ? t('Connected') : t('Connect')}
             </Button>
             <Button variant='outline' size='icon'>
               <MailIcon />

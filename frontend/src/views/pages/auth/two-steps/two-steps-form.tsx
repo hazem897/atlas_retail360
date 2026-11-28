@@ -7,8 +7,10 @@ import { Loader2, AlertCircle, RefreshCw, CheckCircle2, ArrowRight } from 'lucid
 
 import { apiFetch } from '@/lib/api'
 import { TAB_SESSION_KEY } from '@/lib/session'
+import { useLocale } from '@/contexts/LocaleContext'
 
 export default function TwoStepsForm() {
+  const { t } = useLocale()
   const searchParams = useSearchParams()
   const emailParam = searchParams.get('email') || ''
 
@@ -52,7 +54,7 @@ export default function TwoStepsForm() {
       const data = await res.json()
 
       if (!res.ok || !data.success) {
-        setError(data.message || 'Code invalide ou expiré.')
+        setError(data.message || t('Code invalide ou expiré.'))
         setLoading(false)
 
         return
@@ -62,7 +64,7 @@ export default function TwoStepsForm() {
       const sessionData = await sessionResponse.json()
 
       if (!sessionResponse.ok || !sessionData.authenticated) {
-        setError('Code accepté, mais la session n’a pas pu être confirmée. Réessayez la connexion.')
+        setError(t('Code accepté, mais la session n’a pas pu être confirmée. Réessayez la connexion.'))
         setLoading(false)
 
         return
@@ -71,7 +73,7 @@ export default function TwoStepsForm() {
       window.sessionStorage.setItem(TAB_SESSION_KEY, 'true')
       window.location.replace('/home')
     } catch {
-      setError('Erreur de validation du code OTP.')
+      setError(t('Erreur de validation du code OTP.'))
       setLoading(false)
     }
   }
@@ -80,7 +82,7 @@ export default function TwoStepsForm() {
     e.preventDefault()
 
     if (otp.length !== 6) {
-      setError('Veuillez saisir un code OTP complet à 6 chiffres.')
+      setError(t('Veuillez saisir un code OTP complet à 6 chiffres.'))
 
       return
     }
@@ -113,17 +115,17 @@ export default function TwoStepsForm() {
       const data = await res.json()
 
       if (!res.ok || !data.success) {
-        setError(data.message || 'Impossible de renvoyer le code pour le moment.')
+        setError(data.message || t('Impossible de renvoyer le code pour le moment.'))
         setResending(false)
 
         return
       }
 
-      setSuccessMsg('Un nouveau code OTP a été envoyé à votre adresse email.')
+      setSuccessMsg(t('Un nouveau code OTP a été envoyé à votre adresse email.'))
       setTimeLeft(90)
       setResending(false)
     } catch {
-      setError('Erreur lors de la demande de renvoi.')
+      setError(t('Erreur lors de la demande de renvoi.'))
       setResending(false)
     }
   }
@@ -150,7 +152,7 @@ export default function TwoStepsForm() {
           htmlFor='otpCode'
           className='block text-xs font-bold tracking-wider uppercase text-slate-300'
         >
-          Saisissez le code à 6 chiffres reçu par email
+          {t('Saisissez le code à 6 chiffres reçu par email')}
         </label>
         <input
           id='otpCode'
@@ -159,14 +161,14 @@ export default function TwoStepsForm() {
           autoFocus
           value={otp}
           onChange={(e) => handleOtpChange(e.target.value)}
-          placeholder='••••••'
+          placeholder={t('••••••')}
           className='mx-auto w-56 text-center text-3xl font-extrabold tracking-widest text-[#0D9488] rounded-2xl border-2 border-slate-700 bg-slate-950/80 py-3.5 focus:border-[#0D9488] focus:ring-4 focus:ring-[#0D9488]/20 focus:outline-none transition-all shadow-inner'
         />
       </div>
 
       {/* Compte à rebours */}
       <div className='flex items-center justify-center gap-2 text-xs text-slate-400'>
-        <span>Code valide encore :</span>
+        <span>{t('Code valide encore :')}</span>
         <span
           className={`font-mono font-bold text-sm ${
             timeLeft < 60 ? 'text-rose-400 animate-pulse' : 'text-[#F59E0B]'
@@ -185,11 +187,11 @@ export default function TwoStepsForm() {
         {loading ? (
           <>
             <Loader2 className='size-5 animate-spin' />
-            <span>Vérification de l'OTP...</span>
+            <span>{t("Vérification de l'OTP...")}</span>
           </>
         ) : (
           <>
-            <span>Vérifier le code</span>
+            <span>{t('Vérifier le code')}</span>
             <ArrowRight className='size-4 group-hover:translate-x-1 transition-transform duration-200' />
           </>
         )}
@@ -204,7 +206,7 @@ export default function TwoStepsForm() {
           className='inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D9488] hover:text-[#0D9488]/80 hover:underline cursor-pointer disabled:opacity-50 transition-colors'
         >
           <RefreshCw className={`size-3.5 ${resending ? 'animate-spin' : ''}`} />
-          <span>Renvoyer un nouveau code</span>
+          <span>{t('Renvoyer un nouveau code')}</span>
         </button>
       </div>
     </form>

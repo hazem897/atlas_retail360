@@ -5,9 +5,11 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Mail, Loader2, AlertCircle, CheckCircle2, ArrowLeft, ArrowRight } from 'lucide-react'
 
+import { useLocale } from '@/contexts/LocaleContext'
 import { apiFetch } from '@/lib/api'
 
 export default function ForgotPasswordForm() {
+  const { t } = useLocale()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -29,16 +31,16 @@ export default function ForgotPasswordForm() {
       const data = await res.json()
 
       if (!res.ok || !data.success) {
-        setError(data.message || 'Impossible d envoyer l email pour le moment.')
+        setError(data.message || t('Impossible d envoyer l email pour le moment.'))
         setLoading(false)
 
         return
       }
 
-      setSuccess(data.message || 'Un email sécurisé contenant un lien de réinitialisation vous a été envoyé.')
+      setSuccess(data.message || t('Un email sécurisé contenant un lien de réinitialisation vous a été envoyé.'))
       setEmail('')
     } catch {
-      setError('Erreur lors de la communication avec le serveur.')
+      setError(t('Erreur lors de la communication avec le serveur.'))
     } finally {
       setLoading(false)
     }
@@ -57,7 +59,7 @@ export default function ForgotPasswordForm() {
         <div className='flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3.5 text-xs font-medium text-emerald-300 animate-in fade-in duration-300 leading-relaxed'>
           <CheckCircle2 className='size-5 shrink-0 text-emerald-400 mt-0.5' />
           <div>
-            <p className='font-bold text-white'>Email envoyé avec succès !</p>
+            <p className='font-bold text-white'>{t('Email envoyé avec succès !')}</p>
             <p className='mt-1'>{success}</p>
           </div>
         </div>
@@ -69,7 +71,7 @@ export default function ForgotPasswordForm() {
           htmlFor='email'
           className='block text-xs font-bold tracking-wider uppercase text-slate-300'
         >
-          Adresse Email Administrateur
+          {t('Adresse e-mail')}
         </label>
         <div className='relative flex items-center group'>
           <Mail className='pointer-events-none absolute left-3.5 size-5 text-slate-400 group-focus-within:text-[#0D9488] transition-colors duration-200' />
@@ -79,7 +81,7 @@ export default function ForgotPasswordForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder='votre.email@atlasretail.com'
+            placeholder={t('nom@exemple.com')}
             className='w-full rounded-xl border border-slate-700/80 bg-slate-900/60 py-3 pr-4 pl-11 text-sm text-white placeholder:text-slate-500 focus:border-[#0D9488] focus:bg-slate-900 focus:ring-4 focus:ring-[#0D9488]/20 focus:outline-none transition-all duration-200 shadow-inner'
           />
         </div>
@@ -94,11 +96,11 @@ export default function ForgotPasswordForm() {
         {loading ? (
           <>
             <Loader2 className='size-5 animate-spin' />
-            <span>Envoi du lien en cours...</span>
+            <span>{t('Envoi du lien en cours...')}</span>
           </>
         ) : (
           <>
-            <span>Envoyer le lien de réinitialisation</span>
+            <span>{t('Envoyer le lien de réinitialisation')}</span>
             <ArrowRight className='size-4 group-hover:translate-x-1 transition-transform duration-200' />
           </>
         )}
@@ -111,7 +113,7 @@ export default function ForgotPasswordForm() {
           className='inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-white transition-colors'
         >
           <ArrowLeft className='size-3.5' />
-          <span>Retour à la page de connexion</span>
+          <span>{t('Retour à la page de connexion')}</span>
         </Link>
       </div>
     </form>

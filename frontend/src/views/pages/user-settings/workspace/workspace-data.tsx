@@ -6,11 +6,19 @@ import { toast } from 'sonner'
 import { CheckCircle2Icon, DownloadIcon } from 'lucide-react'
 
 // Component Imports
+import { enUS, fr } from 'date-fns/locale'
+
+import { format, parse } from 'date-fns'
+
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const WorkspaceData = () => {
+  const { locale, t } = useLocale()
+  const dateLocale = locale === 'fr' ? fr : enUS
+
   const promise = () =>
     new Promise(resolve =>
       setTimeout(() => {
@@ -40,8 +48,8 @@ const WorkspaceData = () => {
       <div className='grid grid-cols-1 gap-10 lg:grid-cols-3'>
         {/* Workspace Data */}
         <div className='flex flex-col space-y-1'>
-          <h3 className='text-base font-semibold'>Export Workspace data</h3>
-          <p className='text-muted-foreground text-sm'>Export your workspace data for backup or migration purposes.</p>
+          <h3 className='text-base font-semibold'>{t('Export Workspace data')}</h3>
+            <p className='text-muted-foreground text-sm'>{t('Export your workspace data for backup or migration purposes.')}</p>
         </div>
         {/* Content */}
         <div className='space-y-6 lg:col-span-2'>
@@ -49,22 +57,22 @@ const WorkspaceData = () => {
             variant='outline'
             onClick={() =>
               toast.promise(promise, {
-                loading: 'Loading...',
-                success: 'Download successfully!',
+                loading: t('Loading...'),
+                success: t('Download successfully!'),
                 position: 'top-right'
               })
             }
           >
             <DownloadIcon />
-            Get started
+            {t('Get started')}
           </Button>
 
           <div className='overflow-hidden rounded-lg border'>
             <Table>
               <TableHeader>
                 <TableRow className='bg-muted'>
-                  <TableHead className='px-6'>TYPE</TableHead>
-                  <TableHead className='px-6'>DATE</TableHead>
+                  <TableHead className='px-6'>{t('TYPE')}</TableHead>
+                  <TableHead className='px-6'>{t('DATE')}</TableHead>
                   <TableHead className='px-6'></TableHead>
                   <TableHead className='w-[50px]'></TableHead>
                 </TableRow>
@@ -73,11 +81,13 @@ const WorkspaceData = () => {
                 {exports.map(item => (
                   <TableRow key={item.id}>
                     <TableCell className='px-6 font-medium'>{item.type}</TableCell>
-                    <TableCell className='px-6'>{item.date}</TableCell>
+                    <TableCell className='px-6'>
+                      {format(parse(item.date, 'MMM dd, yyyy', new Date()), 'PP', { locale: dateLocale })}
+                    </TableCell>
                     <TableCell className='px-6'>
                       {item.status === 'progress' ? (
                         <div className='flex flex-col items-start gap-1'>
-                          <span className='text-xs'>Progress {item.progress}%</span>
+                          <span className='text-xs'>{t('Progress')} {item.progress}%</span>
                           <Progress
                             value={item.progress}
                             className='**:data-[slot=progress-track]:bg-primary/20 w-20 **:data-[slot=progress-track]:h-2 md:w-60'
@@ -85,7 +95,7 @@ const WorkspaceData = () => {
                         </div>
                       ) : (
                         <div className='flex items-center gap-2'>
-                          <span className='text-sm'>Completed</span>
+                          <span className='text-sm'>{t('Completed')}</span>
                           <CheckCircle2Icon className='h-4 w-4 text-green-600 dark:text-green-400' />
                         </div>
                       )}
@@ -96,8 +106,8 @@ const WorkspaceData = () => {
                         size='icon'
                         onClick={() =>
                           toast.promise(promise, {
-                            loading: 'Loading...',
-                            success: 'Download successfully!',
+                            loading: t('Loading...'),
+                            success: t('Download successfully!'),
                             position: 'top-right'
                           })
                         }

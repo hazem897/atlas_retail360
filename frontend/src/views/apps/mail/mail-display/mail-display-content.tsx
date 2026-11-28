@@ -35,14 +35,18 @@ import { LabelManager } from './label-manager'
 import { MailThreadMessage } from './mail-thread-message'
 
 // Config Imports
-import { formatMailDate, getInitialsFromName, MAIL_CURRENT_USER, MAIL_LABEL_STYLES } from '@/configs/mailConfig'
+import { getInitialsFromName, MAIL_CURRENT_USER, MAIL_LABEL_STYLES } from '@/configs/mailConfig'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
+import { formatLocalizedMailDate } from '../format-mail-date'
 
 const LABEL_MANAGE_STATUSES = new Set<Email['status']>(['inbox', 'sent', 'archive'])
 
 export const MailDisplayContent = ({ email }: { email: Email }) => {
+  const { locale, t } = useLocale()
+
   // States
   const [replyMessageBody, setReplyMessageBody] = useState(() => (email.status === 'drafts' ? email.body : ''))
   const [isEarlierMessagesExpanded, setIsEarlierMessagesExpanded] = useState(false)
@@ -57,7 +61,7 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
   const isSent = email.status === 'sent'
   const canManageLabels = LABEL_MANAGE_STATUSES.has(email.status)
 
-  const recipientName = isSent || isDraft ? (email.to ?? 'Unknown') : email.from
+  const recipientName = isSent || isDraft ? (email.to ?? t('Unknown')) : email.from
   const recipientEmail = isSent || isDraft ? (email.toEmail ?? '') : email.fromEmail
 
   const getThreadMessageAvatar = (message: ThreadMessage) => {
@@ -78,41 +82,41 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
         <div className='hidden items-center lg:flex'>
           {(email.status === 'inbox' || email.status === 'sent' || email.status === 'drafts') && (
             <Tooltip>
-              <TooltipTrigger render={<Button variant='ghost' size='icon' title='Archive' />}>
+              <TooltipTrigger render={<Button variant='ghost' size='icon' title={t('Archive')} />}>
                 <Archive className='size-4' />
-                <span className='sr-only'>Archive</span>
+                <span className='sr-only'>{t('Archive')}</span>
               </TooltipTrigger>
-              <TooltipContent>Archive</TooltipContent>
+              <TooltipContent>{t('Archive')}</TooltipContent>
             </Tooltip>
           )}
 
           {email.status === 'inbox' && (
             <Tooltip>
-              <TooltipTrigger render={<Button variant='ghost' size='icon' title='Move to spam' />}>
+              <TooltipTrigger render={<Button variant='ghost' size='icon' title={t('Move to spam')} />}>
                 <ShieldAlert className='size-4' />
-                <span className='sr-only'>Move to spam</span>
+                <span className='sr-only'>{t('Move to spam')}</span>
               </TooltipTrigger>
-              <TooltipContent>Move to spam</TooltipContent>
+              <TooltipContent>{t('Move to spam')}</TooltipContent>
             </Tooltip>
           )}
 
           {email.status === 'spam' && (
             <Tooltip>
-              <TooltipTrigger render={<Button variant='ghost' size='icon' title='Not spam' />}>
+              <TooltipTrigger render={<Button variant='ghost' size='icon' title={t('Not spam')} />}>
                 <ShieldCheck className='size-4' />
-                <span className='sr-only'>Not spam</span>
+                <span className='sr-only'>{t('Not spam')}</span>
               </TooltipTrigger>
-              <TooltipContent>Not spam</TooltipContent>
+              <TooltipContent>{t('Not spam')}</TooltipContent>
             </Tooltip>
           )}
 
           {(email.status === 'trash' || email.status === 'archive') && (
             <Tooltip>
-              <TooltipTrigger render={<Button variant='ghost' size='icon' title='Restore to inbox' />}>
+              <TooltipTrigger render={<Button variant='ghost' size='icon' title={t('Restore to inbox')} />}>
                 <Inbox className='size-4' />
-                <span className='sr-only'>Restore to inbox</span>
+                <span className='sr-only'>{t('Restore to inbox')}</span>
               </TooltipTrigger>
-              <TooltipContent>Restore to inbox</TooltipContent>
+              <TooltipContent>{t('Restore to inbox')}</TooltipContent>
             </Tooltip>
           )}
 
@@ -122,11 +126,11 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
             email.status === 'spam' ||
             email.status === 'archive') && (
             <Tooltip>
-              <TooltipTrigger render={<Button variant='ghost' size='icon' title='Move to trash' />}>
+              <TooltipTrigger render={<Button variant='ghost' size='icon' title={t('Move to trash')} />}>
                 <Trash2 className='size-4' />
-                <span className='sr-only'>Move to trash</span>
+                <span className='sr-only'>{t('Move to trash')}</span>
               </TooltipTrigger>
-              <TooltipContent>Move to trash</TooltipContent>
+              <TooltipContent>{t('Move to trash')}</TooltipContent>
             </Tooltip>
           )}
 
@@ -137,15 +141,15 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
                   <Button
                     variant='ghost'
                     size='icon'
-                    title='Delete permanently'
+                    title={t('Delete permanently')}
                     className='text-destructive hover:text-destructive'
                   />
                 }
               >
                 <Trash2 className='size-4' />
-                <span className='sr-only'>Delete permanently</span>
+                <span className='sr-only'>{t('Delete permanently')}</span>
               </TooltipTrigger>
-              <TooltipContent>Delete permanently</TooltipContent>
+              <TooltipContent>{t('Delete permanently')}</TooltipContent>
             </Tooltip>
           )}
 
@@ -155,11 +159,13 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
         <Separator orientation='vertical' className='hidden h-6 data-vertical:self-center lg:block' />
         <div className='hidden min-w-0 flex-1 items-center gap-2 lg:flex'>
           <Tooltip>
-            <TooltipTrigger render={<Button variant='ghost' size='icon' title={email.isStarred ? 'Unstar' : 'Star'} />}>
+            <TooltipTrigger
+              render={<Button variant='ghost' size='icon' title={t(email.isStarred ? 'Unstar' : 'Star')} />}
+            >
               <StarIcon className={cn('size-4', email.isStarred && 'fill-primary text-primary')} />
-              <span className='sr-only'>{email.isStarred ? 'Unstar' : 'Star'}</span>
+              <span className='sr-only'>{t(email.isStarred ? 'Unstar' : 'Star')}</span>
             </TooltipTrigger>
-            <TooltipContent>{email.isStarred ? 'Unstar' : 'Star'}</TooltipContent>
+            <TooltipContent>{t(email.isStarred ? 'Unstar' : 'Star')}</TooltipContent>
           </Tooltip>
           {email.labels.length > 0 && (
             <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
@@ -169,7 +175,7 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
                 return (
                   <Badge key={label} variant='outline' className='px-1.5 max-xl:border-0 max-xl:p-0'>
                     <span className={cn('size-1.5 shrink-0 rounded-full', labelStyle?.color)} />
-                    <span className='max-xl:hidden'>{label}</span>
+                    <span className='max-xl:hidden'>{t(label)}</span>
                   </Badge>
                 )
               })}
@@ -181,49 +187,49 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
           <Tooltip>
             <TooltipTrigger render={<Button variant='ghost' size='icon' disabled={isSent} />}>
               <Reply className='size-4' />
-              <span className='sr-only'>Reply</span>
+              <span className='sr-only'>{t('Reply')}</span>
             </TooltipTrigger>
-            <TooltipContent>Reply</TooltipContent>
+            <TooltipContent>{t('Reply')}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger render={<Button variant='ghost' size='icon' disabled={!email} />}>
               <ReplyAll className='size-4' />
-              <span className='sr-only'>Reply all</span>
+              <span className='sr-only'>{t('Reply all')}</span>
             </TooltipTrigger>
-            <TooltipContent>Reply all</TooltipContent>
+            <TooltipContent>{t('Reply all')}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger render={<Button variant='ghost' size='icon' disabled={!email} />}>
               <Forward className='size-4' />
-              <span className='sr-only'>Forward</span>
+              <span className='sr-only'>{t('Forward')}</span>
             </TooltipTrigger>
-            <TooltipContent>Forward</TooltipContent>
+            <TooltipContent>{t('Forward')}</TooltipContent>
           </Tooltip>
           <Separator orientation='vertical' className='mx-1 h-6 data-vertical:self-center' />
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant='ghost' size='icon' />}>
               <MoreVertical className='size-4' />
-              <span className='sr-only'>More</span>
+              <span className='sr-only'>{t('More')}</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end'>
-              <DropdownMenuItem>{email.isRead ? 'Mark as unread' : 'Mark as read'}</DropdownMenuItem>
-              <DropdownMenuItem>{email.isStarred ? 'Unstar thread' : 'Star thread'}</DropdownMenuItem>
+              <DropdownMenuItem>{t(email.isRead ? 'Mark as unread' : 'Mark as read')}</DropdownMenuItem>
+              <DropdownMenuItem>{t(email.isStarred ? 'Unstar thread' : 'Star thread')}</DropdownMenuItem>
               {(email.status === 'inbox' || email.status === 'sent' || email.status === 'drafts') && (
-                <DropdownMenuItem>Archive</DropdownMenuItem>
+                <DropdownMenuItem>{t('Archive')}</DropdownMenuItem>
               )}
-              {email.status === 'inbox' && <DropdownMenuItem>Move to spam</DropdownMenuItem>}
-              {email.status === 'spam' && <DropdownMenuItem>Not spam</DropdownMenuItem>}
+              {email.status === 'inbox' && <DropdownMenuItem>{t('Move to spam')}</DropdownMenuItem>}
+              {email.status === 'spam' && <DropdownMenuItem>{t('Not spam')}</DropdownMenuItem>}
               {(email.status === 'trash' || email.status === 'archive') && (
-                <DropdownMenuItem>Restore to inbox</DropdownMenuItem>
+                <DropdownMenuItem>{t('Restore to inbox')}</DropdownMenuItem>
               )}
-              {email.status === 'drafts' && <DropdownMenuItem>Send draft</DropdownMenuItem>}
+              {email.status === 'drafts' && <DropdownMenuItem>{t('Send draft')}</DropdownMenuItem>}
               {(email.status === 'inbox' ||
                 email.status === 'sent' ||
                 email.status === 'drafts' ||
                 email.status === 'spam' ||
-                email.status === 'archive') && <DropdownMenuItem variant='destructive'>Move to trash</DropdownMenuItem>}
+                email.status === 'archive') &&                 <DropdownMenuItem variant='destructive'>{t('Move to trash')}</DropdownMenuItem>}
               {(email.status === 'spam' || email.status === 'trash') && (
-                <DropdownMenuItem variant='destructive'>Delete permanently</DropdownMenuItem>
+                <DropdownMenuItem variant='destructive'>{t('Delete permanently')}</DropdownMenuItem>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -246,7 +252,7 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
                 {isSent || isDraft ? (
                   <>
                     <p className='text-foreground mt-1 text-sm font-medium'>
-                      <span className='text-muted-foreground font-normal'>To: </span>
+                      <span className='text-muted-foreground font-normal'>{t('To:')} </span>
                       {recipientName}
                     </p>
                     {recipientEmail && <p className='text-muted-foreground mt-0.5 text-xs'>{recipientEmail}</p>}
@@ -254,12 +260,12 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
                 ) : (
                   <>
                     <p className='text-foreground mt-1 text-sm font-medium'>{email.from}</p>
-                    <p className='text-muted-foreground mt-0.5 text-xs'>Reply-To: {email.fromEmail}</p>
+                    <p className='text-muted-foreground mt-0.5 text-xs'>{t('Reply-To:')} {email.fromEmail}</p>
                   </>
                 )}
               </div>
             </div>
-            <span className='text-muted-foreground shrink-0 pt-0.5 text-xs'>{formatMailDate(email.date)}</span>
+            <span className='text-muted-foreground shrink-0 pt-0.5 text-xs'>            {formatLocalizedMailDate(email.date, locale, t)}</span>
           </div>
         </div>
 
@@ -272,7 +278,8 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
                 onClick={() => setIsEarlierMessagesExpanded(currentValue => !currentValue)}
               >
                 <ChevronDown className={cn('size-4 transition-transform', isEarlierMessagesExpanded && 'rotate-180')} />
-                {earlierMessageCount} earlier {earlierMessageCount === 1 ? 'message' : 'messages'}
+                {earlierMessageCount}{' '}
+                {earlierMessageCount === 1 ? t('earlier message') : t('earlier messages')}
               </button>
             )}
 
@@ -300,7 +307,7 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
             <div className='border-border bg-muted/20 overflow-hidden rounded-lg border'>
               <Textarea
                 className='resize-none rounded-none border-0 bg-transparent p-2 text-sm shadow-none focus-visible:ring-0 max-md:min-h-10 md:px-4 md:py-3'
-                placeholder={isDraft ? 'Edit your draft...' : `Reply to ${recipientName}...`}
+                placeholder={isDraft ? t('Edit your draft...') : `${t('Reply to')} ${recipientName}...`}
                 value={replyMessageBody}
                 onChange={event => setReplyMessageBody(event.target.value)}
               />
@@ -308,18 +315,18 @@ export const MailDisplayContent = ({ email }: { email: Email }) => {
                 <div className='flex items-center gap-2'>
                   <Switch id='mute-thread' />
                   <label htmlFor='mute-thread' className='text-muted-foreground text-sm'>
-                    Mute this thread
+                    {t('Mute this thread')}
                   </label>
                 </div>
                 <Button
                   type='submit'
                   variant='secondary'
                   size='sm'
-                  title={isDraft ? 'Send draft' : 'Send reply'}
+                  title={t(isDraft ? 'Send draft' : 'Send reply')}
                   className='gap-1.5 rounded-lg px-4'
                   disabled={!replyMessageBody.trim()}
                 >
-                  Send
+                  {t('Send')}
                   <SendIcon className='size-4' />
                 </Button>
               </div>

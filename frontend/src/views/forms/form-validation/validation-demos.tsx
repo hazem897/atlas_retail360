@@ -13,18 +13,24 @@ import { Input } from '@/components/ui/input'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useLocale } from '@/contexts/LocaleContext'
 
 // Schema for validation mode demo
-const modeSchema = z.object({
-  onChange: z.string().min(5, 'Must be at least 5 characters').max(20, 'Must be at most 20 characters'),
-  onBlur: z.string().min(5, 'Must be at least 5 characters').max(20, 'Must be at most 20 characters'),
-  onSubmit: z.string().min(5, 'Must be at least 5 characters').max(20, 'Must be at most 20 characters'),
-  onTouched: z.string().min(5, 'Must be at least 5 characters').max(20, 'Must be at most 20 characters')
-})
+const createModeSchema = (t: (message: string) => string) =>
+  z.object({
+    onChange: z.string().min(5, t('Must be at least 5 characters')).max(20, t('Must be at most 20 characters')),
+    onBlur: z.string().min(5, t('Must be at least 5 characters')).max(20, t('Must be at most 20 characters')),
+    onSubmit: z.string().min(5, t('Must be at least 5 characters')).max(20, t('Must be at most 20 characters')),
+    onTouched: z.string().min(5, t('Must be at least 5 characters')).max(20, t('Must be at most 20 characters'))
+  })
 
-type ModeFormValues = z.infer<typeof modeSchema>
+type ModeFormValues = z.infer<ReturnType<typeof createModeSchema>>
 
 const ValidationModesDemo = () => {
+  const { t } = useLocale()
+  const modeSchema = React.useMemo(() => createModeSchema(t), [t])
+
+
   // Form with onChange mode
   const onChangeForm = useForm<Pick<ModeFormValues, 'onChange'>>({
     resolver: zodResolver(z.object({ onChange: modeSchema.shape.onChange })),
@@ -64,10 +70,9 @@ const ValidationModesDemo = () => {
   return (
     <div className='space-y-4'>
       <div className='space-y-1'>
-        <h2 className='text-lg font-semibold'>Validation Modes Demo</h2>
+        <h2 className='text-lg font-semibold'>{t('Validation Modes Demo')}</h2>
         <p className='text-muted-foreground'>
-          Experience how different validation modes affect user experience. Try typing in each field to see when
-          validation occurs.
+          {t('Experience how different validation modes affect user experience. Try typing in each field to see when validation occurs.')}
         </p>
       </div>
 
@@ -75,13 +80,13 @@ const ValidationModesDemo = () => {
         {/* onChange Mode */}
         <Card>
           <CardHeader>
-            <CardTitle className='text-lg font-semibold'>onChange Mode</CardTitle>
-            <CardDescription>Validates on every keystroke</CardDescription>
+            <CardTitle className='text-lg font-semibold'>{t('onChange Mode')}</CardTitle>
+            <CardDescription>{t('Validates on every keystroke')}</CardDescription>
           </CardHeader>
           <CardContent>
             <form
               onSubmit={onChangeForm.handleSubmit(() => {
-                alert('onChange form submitted successfully!')
+                alert(t('onChange form submitted successfully!'))
                 onChangeForm.reset()
               })}
               className='space-y-4'
@@ -91,10 +96,10 @@ const ValidationModesDemo = () => {
                 control={onChangeForm.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Demo Input</FieldLabel>
-                    <Input {...field} id={field.name} aria-invalid={fieldState.invalid} placeholder='Type here...' />
+                    <FieldLabel htmlFor={field.name}>{t('Demo Input')}</FieldLabel>
+                    <Input {...field} id={field.name} aria-invalid={fieldState.invalid} placeholder={t('Type here...')} />
                     <FieldDescription>
-                      Error appears <strong>instantly</strong> as you type
+                      {t('Error appears')} <strong>{t('instantly')}</strong> {t('as you type')}
                     </FieldDescription>
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
@@ -102,10 +107,10 @@ const ValidationModesDemo = () => {
               />
               <div className='flex gap-2'>
                 <Button type='submit' size='sm'>
-                  Submit
+                  {t('Submit')}
                 </Button>
                 <Button type='button' variant='outline' size='sm' onClick={() => onChangeForm.reset()}>
-                  Reset
+                  {t('Reset')}
                 </Button>
               </div>
             </form>
@@ -115,13 +120,13 @@ const ValidationModesDemo = () => {
         {/* onBlur Mode */}
         <Card>
           <CardHeader>
-            <CardTitle className='text-lg font-semibold'>onBlur Mode</CardTitle>
-            <CardDescription>Validates when you leave the field</CardDescription>
+            <CardTitle className='text-lg font-semibold'>{t('onBlur Mode')}</CardTitle>
+            <CardDescription>{t('Validates when you leave the field')}</CardDescription>
           </CardHeader>
           <CardContent>
             <form
               onSubmit={onBlurForm.handleSubmit(() => {
-                alert('onBlur form submitted successfully!')
+                alert(t('onBlur form submitted successfully!'))
                 onBlurForm.reset()
               })}
               className='space-y-4'
@@ -131,10 +136,10 @@ const ValidationModesDemo = () => {
                 control={onBlurForm.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Demo Input</FieldLabel>
-                    <Input {...field} id={field.name} aria-invalid={fieldState.invalid} placeholder='Type here...' />
+                    <FieldLabel htmlFor={field.name}>{t('Demo Input')}</FieldLabel>
+                    <Input {...field} id={field.name} aria-invalid={fieldState.invalid} placeholder={t('Type here...')} />
                     <FieldDescription>
-                      Error appears <strong>after</strong> you leave the field
+                      {t('Error appears')} <strong>{t('after')}</strong> {t('you leave the field')}
                     </FieldDescription>
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
@@ -142,10 +147,10 @@ const ValidationModesDemo = () => {
               />
               <div className='flex gap-2'>
                 <Button type='submit' size='sm'>
-                  Submit
+                  {t('Submit')}
                 </Button>
                 <Button type='button' variant='outline' size='sm' onClick={() => onBlurForm.reset()}>
-                  Reset
+                  {t('Reset')}
                 </Button>
               </div>
             </form>
@@ -155,13 +160,13 @@ const ValidationModesDemo = () => {
         {/* onSubmit Mode */}
         <Card>
           <CardHeader>
-            <CardTitle className='text-lg font-semibold'>onSubmit Mode (Default)</CardTitle>
-            <CardDescription>Validates only when you click submit</CardDescription>
+            <CardTitle className='text-lg font-semibold'>{t('onSubmit Mode (Default)')}</CardTitle>
+            <CardDescription>{t('Validates only when you click submit')}</CardDescription>
           </CardHeader>
           <CardContent>
             <form
               onSubmit={onSubmitForm.handleSubmit(() => {
-                alert('onSubmit form submitted successfully!')
+                alert(t('onSubmit form submitted successfully!'))
                 onSubmitForm.reset()
               })}
               className='space-y-4'
@@ -171,10 +176,10 @@ const ValidationModesDemo = () => {
                 control={onSubmitForm.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Demo Input</FieldLabel>
-                    <Input {...field} id={field.name} aria-invalid={fieldState.invalid} placeholder='Type here...' />
+                    <FieldLabel htmlFor={field.name}>{t('Demo Input')}</FieldLabel>
+                    <Input {...field} id={field.name} aria-invalid={fieldState.invalid} placeholder={t('Type here...')} />
                     <FieldDescription>
-                      Error appears <strong>only</strong> after clicking submit
+                      {t('Error appears')} <strong>{t('only')}</strong> {t('after clicking submit')}
                     </FieldDescription>
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
@@ -182,10 +187,10 @@ const ValidationModesDemo = () => {
               />
               <div className='flex gap-2'>
                 <Button type='submit' size='sm'>
-                  Submit
+                  {t('Submit')}
                 </Button>
                 <Button type='button' variant='outline' size='sm' onClick={() => onSubmitForm.reset()}>
-                  Reset
+                  {t('Reset')}
                 </Button>
               </div>
             </form>
@@ -195,13 +200,13 @@ const ValidationModesDemo = () => {
         {/* onTouched Mode */}
         <Card>
           <CardHeader>
-            <CardTitle className='text-lg font-semibold'>onTouched Mode</CardTitle>
-            <CardDescription>Validates on blur, then on every change</CardDescription>
+            <CardTitle className='text-lg font-semibold'>{t('onTouched Mode')}</CardTitle>
+            <CardDescription>{t('Validates on blur, then on every change')}</CardDescription>
           </CardHeader>
           <CardContent>
             <form
               onSubmit={onTouchedForm.handleSubmit(() => {
-                alert('onTouched form submitted successfully!')
+                alert(t('onTouched form submitted successfully!'))
                 onTouchedForm.reset()
               })}
               className='space-y-4'
@@ -211,10 +216,10 @@ const ValidationModesDemo = () => {
                 control={onTouchedForm.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Demo Input</FieldLabel>
-                    <Input {...field} id={field.name} aria-invalid={fieldState.invalid} placeholder='Type here...' />
+                    <FieldLabel htmlFor={field.name}>{t('Demo Input')}</FieldLabel>
+                    <Input {...field} id={field.name} aria-invalid={fieldState.invalid} placeholder={t('Type here...')} />
                     <FieldDescription>
-                      First validation on blur, then <strong>real-time</strong>
+                      {t('First validation on blur, then')} <strong>{t('real-time')}</strong>
                     </FieldDescription>
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
@@ -222,10 +227,10 @@ const ValidationModesDemo = () => {
               />
               <div className='flex gap-2'>
                 <Button type='submit' size='sm'>
-                  Submit
+                  {t('Submit')}
                 </Button>
                 <Button type='button' variant='outline' size='sm' onClick={() => onTouchedForm.reset()}>
-                  Reset
+                  {t('Reset')}
                 </Button>
               </div>
             </form>
@@ -238,31 +243,31 @@ const ValidationModesDemo = () => {
         <table className='w-full text-sm'>
           <thead className='bg-muted'>
             <tr>
-              <th className='p-4 text-left font-semibold'>Mode</th>
-              <th className='p-4 text-left font-semibold'>When Validation Occurs</th>
-              <th className='p-4 text-left font-semibold'>Best For</th>
+              <th className='p-4 text-left font-semibold'>{t('Mode')}</th>
+              <th className='p-4 text-left font-semibold'>{t('When Validation Occurs')}</th>
+              <th className='p-4 text-left font-semibold'>{t('Best For')}</th>
             </tr>
           </thead>
           <tbody className='divide-y'>
             <tr className='hover:bg-muted/20 transition-colors'>
-              <td className='p-4 font-medium'>onChange</td>
-              <td className='p-4'>Every keystroke</td>
-              <td className='p-4'>Real-time feedback (e.g., password strength)</td>
+              <td className='p-4 font-medium'>{t('onChange')}</td>
+              <td className='p-4'>{t('Every keystroke')}</td>
+              <td className='p-4'>{t('Real-time feedback (e.g., password strength)')}</td>
             </tr>
             <tr className='hover:bg-muted/20 transition-colors'>
-              <td className='p-4 font-medium'>onBlur</td>
-              <td className='p-4'>When leaving the field</td>
-              <td className='p-4'>Less intrusive validation (recommended for most cases)</td>
+              <td className='p-4 font-medium'>{t('onBlur')}</td>
+              <td className='p-4'>{t('When leaving the field')}</td>
+              <td className='p-4'>{t('Less intrusive validation (recommended for most cases)')}</td>
             </tr>
             <tr className='hover:bg-muted/20 transition-colors'>
-              <td className='p-4 font-medium'>onSubmit</td>
-              <td className='p-4'>When form is submitted</td>
-              <td className='p-4'>Simple forms, minimal interruption</td>
+              <td className='p-4 font-medium'>{t('onSubmit')}</td>
+              <td className='p-4'>{t('When form is submitted')}</td>
+              <td className='p-4'>{t('Simple forms, minimal interruption')}</td>
             </tr>
             <tr className='hover:bg-muted/20 transition-colors'>
-              <td className='p-4 font-medium'>onTouched</td>
-              <td className='p-4'>First blur, then every change</td>
-              <td className='p-4'>Balance between UX and feedback</td>
+              <td className='p-4 font-medium'>{t('onTouched')}</td>
+              <td className='p-4'>{t('First blur, then every change')}</td>
+              <td className='p-4'>{t('Balance between UX and feedback')}</td>
             </tr>
           </tbody>
         </table>

@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import { CheckIcon, Tag } from 'lucide-react'
 
@@ -13,17 +15,18 @@ import { MAIL_LABEL_NAV_ITEMS, MAIL_LABEL_STYLES } from '@/configs/mailConfig'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 export const LabelManager = ({ labels }: { labels: EmailLabel[] }) => {
-  // Props
+  const { t } = useLocale()
 
   return (
     <Popover>
       <PopoverTrigger
         render={
-          <Button variant='ghost' size='icon' title='Manage labels'>
+        <Button variant='ghost' size='icon' title={t('Manage labels')}>
             <Tag className='size-4' />
-            <span className='sr-only'>Manage labels</span>
+          <span className='sr-only'>{t('Manage labels')}</span>
           </Button>
         }
       />
@@ -38,11 +41,11 @@ export const LabelManager = ({ labels }: { labels: EmailLabel[] }) => {
               type='button'
               variant='ghost'
               size='sm'
-              title={labelItem.label}
+              title={t(labelItem.label)}
               className='w-full justify-start gap-2'
             >
               <span className={cn('size-2.5 shrink-0 rounded-full', labelStyle?.color)} />
-              <span className='flex-1 text-left'>{labelItem.label}</span>
+              <span className='flex-1 text-left'>{t(labelItem.label)}</span>
               {isActive && <CheckIcon className='size-4 shrink-0' />}
             </Button>
           )

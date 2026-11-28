@@ -18,6 +18,8 @@ import {
 } from 'date-fns'
 
 // Type Imports
+import { enUS, fr } from 'date-fns/locale'
+
 import type { CalendarEvent } from '@/types/apps/calendar-types'
 
 // Component Imports
@@ -33,6 +35,7 @@ import { getAllEventsForDay, getEventsForDay, getSpanningEventsForDay, sortEvent
 
 // Data Imports
 import { DefaultStartHour, EventGap, EventHeight } from '@/assets/data/constants'
+import { useLocale } from '@/contexts/LocaleContext'
 
 interface MonthViewProps {
   currentDate: Date
@@ -42,6 +45,9 @@ interface MonthViewProps {
 }
 
 export function MonthView({ currentDate, events, onEventSelect, onEventCreate }: MonthViewProps) {
+  const { locale, t } = useLocale()
+  const dateLocale = locale === 'fr' ? fr : enUS
+
   const days = useMemo(() => {
     const monthStart = startOfMonth(currentDate)
     const monthEnd = endOfMonth(monthStart)
@@ -55,9 +61,9 @@ export function MonthView({ currentDate, events, onEventSelect, onEventCreate }:
     return Array.from({ length: 7 }).map((_, i) => {
       const date = addDays(startOfWeek(new Date()), i)
 
-      return format(date, 'EEE')
+      return format(date, 'EEE', { locale: dateLocale })
     })
-  }, [])
+  }, [dateLocale])
 
   const weeks = useMemo(() => {
     const result = []
@@ -250,7 +256,7 @@ export function MonthView({ currentDate, events, onEventSelect, onEventCreate }:
                             }
                           >
                             <span>
-                              + {remainingCount} <span className='max-sm:sr-only'>more</span>
+                              + {remainingCount} <span className='max-sm:sr-only'>{t('more')}</span>
                             </span>
                           </PopoverTrigger>
                           <PopoverContent
@@ -263,7 +269,7 @@ export function MonthView({ currentDate, events, onEventSelect, onEventCreate }:
                             }
                           >
                             <div className='space-y-2'>
-                              <div className='text-sm font-medium'>{format(day, 'EEE d')}</div>
+                              <div className='text-sm font-medium'>{format(day, 'EEE d', { locale: dateLocale })}</div>
                               <div className='space-y-1'>
                                 {sortEvents(allEvents).map(event => {
                                   const eventStart = new Date(event.start)

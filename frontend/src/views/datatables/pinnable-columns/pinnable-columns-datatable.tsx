@@ -11,6 +11,7 @@ import { ArrowLeftFromLineIcon, ArrowRightFromLineIcon, EllipsisIcon, PinOffIcon
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useLocale } from '@/contexts/LocaleContext'
 
 export type Product = {
   productId: number
@@ -33,29 +34,32 @@ const getPinningStyles = (column: Column<Product>): CSSProperties => {
   }
 }
 
-export const columns: ColumnDef<Product>[] = [
+export const createProductColumns = (
+  t: (message: string) => string,
+  locale: string
+): ColumnDef<Product>[] => [
   {
-    header: 'Product Name',
+    header: t('Product Name'),
     accessorKey: 'productName',
     cell: ({ row }) => <div className='font-medium'>{row.getValue('productName')}</div>
   },
   {
-    header: 'Category',
+    header: t('Category'),
     accessorKey: 'category',
     cell: ({ row }) => <div>{row.getValue('category')}</div>
   },
   {
-    header: 'Stock Quantity',
+    header: t('Stock Quantity'),
     accessorKey: 'stockQuantity',
     cell: ({ row }) => <div>{row.getValue('stockQuantity')}</div>
   },
   {
-    header: 'Price',
+    header: t('Price'),
     accessorKey: 'price',
     cell: ({ row }) => {
       const price = parseFloat(row.getValue('price'))
 
-      const formatted = new Intl.NumberFormat('en-US', {
+      const formatted = new Intl.NumberFormat(locale, {
         style: 'currency',
         currency: 'USD'
       }).format(price)
@@ -64,18 +68,24 @@ export const columns: ColumnDef<Product>[] = [
     }
   },
   {
-    header: 'Supplier',
+    header: t('Supplier'),
     accessorKey: 'supplier',
     cell: ({ row }) => <div>{row.getValue('supplier')}</div>
   },
   {
-    header: 'Discontinued',
+    header: t('Discontinued'),
     accessorKey: 'discontinued',
     cell: ({ row }) => <div className='capitalize'>{row.getValue('discontinued')}</div>
   }
 ]
 
 const DataTablePinnableColumns = ({ data }: { data: Product[] }) => {
+  const { locale, t } = useLocale()
+  const columns = createProductColumns(t, locale === 'fr' ? 'fr-FR' : 'en-US')
+
+  const columnName = (column: Column<Product>) =>
+    t(typeof column.columnDef.header === 'string' ? column.columnDef.header : '')
+
   const [sorting, setSorting] = useState<SortingState>([])
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -128,8 +138,8 @@ const DataTablePinnableColumns = ({ data }: { data: Product[] }) => {
                               variant='ghost'
                               className='-mr-1 size-7'
                               onClick={() => header.column.pin(false)}
-                              aria-label={`Unpin ${header.column.columnDef.header as string} column`}
-                              title={`Unpin ${header.column.columnDef.header as string} column`}
+                              aria-label={`${t('Unpin')} ${columnName(header.column)} ${t('column')}`}
+                              title={`${t('Unpin')} ${columnName(header.column)} ${t('column')}`}
                             >
                               <PinOffIcon className='opacity-60' aria-hidden='true' />
                             </Button>
@@ -141,8 +151,8 @@ const DataTablePinnableColumns = ({ data }: { data: Product[] }) => {
                                     size='icon'
                                     variant='ghost'
                                     className='-mr-1 size-7'
-                                    aria-label={`Pin options for ${header.column.columnDef.header as string} column`}
-                                    title={`Pin options for ${header.column.columnDef.header as string} column`}
+                                    aria-label={`${t('Pin options for')} ${columnName(header.column)} ${t('column')}`}
+                                    title={`${t('Pin options for')} ${columnName(header.column)} ${t('column')}`}
                                   >
                                     <EllipsisIcon className='opacity-60' aria-hidden='true' />
                                   </Button>
@@ -151,11 +161,11 @@ const DataTablePinnableColumns = ({ data }: { data: Product[] }) => {
                               <DropdownMenuContent align='end' className='w-35'>
                                 <DropdownMenuItem onClick={() => header.column.pin('left')}>
                                   <ArrowLeftFromLineIcon size={16} className='opacity-60' aria-hidden='true' />
-                                  Stick to left
+                                  {t('Stick to left')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => header.column.pin('right')}>
                                   <ArrowRightFromLineIcon size={16} className='opacity-60' aria-hidden='true' />
-                                  Stick to right
+                                  {t('Stick to right')}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -194,7 +204,7 @@ const DataTablePinnableColumns = ({ data }: { data: Product[] }) => {
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className='h-24 text-center'>
-                  No results.
+                  {t('No results.')}
                 </TableCell>
               </TableRow>
             )}

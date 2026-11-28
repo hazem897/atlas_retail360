@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import { StarIcon } from 'lucide-react'
 
@@ -8,10 +10,12 @@ import type { Email } from '@/types/apps/mail-types'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 // Config Imports
-import { formatMailDate, getInitialsFromName, MAIL_LABEL_STYLES } from '@/configs/mailConfig'
+import { getInitialsFromName, MAIL_LABEL_STYLES } from '@/configs/mailConfig'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
+import { formatLocalizedMailDate } from './format-mail-date'
 
 interface MailItemProps {
   email: Email
@@ -20,6 +24,8 @@ interface MailItemProps {
 }
 
 const MailItem = ({ email, isSelected, onClick }: MailItemProps) => {
+  const { locale, t } = useLocale()
+
   // Props
 
   // Vars
@@ -50,7 +56,9 @@ const MailItem = ({ email, isSelected, onClick }: MailItemProps) => {
             {email.from}
           </span>
           {email.isStarred && <StarIcon className='fill-primary text-primary size-3.5 shrink-0' />}
-          <span className='text-muted-foreground shrink-0 text-[11px] tabular-nums'>{formatMailDate(email.date)}</span>
+          <span className='text-muted-foreground shrink-0 text-[11px] tabular-nums'>
+            {formatLocalizedMailDate(email.date, locale, t)}
+          </span>
         </div>
         <p
           className={cn(

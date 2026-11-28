@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import { ChartNoAxesColumnIncreasingIcon, FileIcon, FileSpreadsheetIcon, FileTextIcon, ImageIcon } from 'lucide-react'
 
@@ -19,6 +21,7 @@ import {
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const ATTACHMENT_FILE_ICONS: Record<ActivityFileType, typeof FileTextIcon> = {
   pdf: FileTextIcon,
@@ -91,12 +94,14 @@ export interface ActivityTimelineProps {
 }
 
 export const ActivityTimeline = ({ activityLog, className }: ActivityTimelineProps) => {
+  const { t } = useLocale()
+
   return (
     <div className={cn('flex flex-col gap-2.5', className)}>
       <Card>
         <CardHeader className='flex items-center gap-2'>
           <ChartNoAxesColumnIncreasingIcon />
-          <h2 className='text-lg font-medium'>Activity Timeline</h2>
+          <h2 className='text-lg font-medium'>{t('Activity Timeline')}</h2>
         </CardHeader>
         <CardContent>
           <Timeline>

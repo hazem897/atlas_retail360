@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import { EllipsisVerticalIcon, ChevronUpIcon, ChevronDownIcon } from 'lucide-react'
 
@@ -13,6 +15,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Progress } from '@/components/ui/progress'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const listItems = ['Share', 'Update', 'Refresh']
 
@@ -33,22 +36,24 @@ type Props = {
 }
 
 const TotalEarningCard = ({ earningData, title, earning, trend, percentage, comparisonText, className }: Props) => {
+  const { t } = useLocale()
+
   return (
     <Card className={className}>
       <CardContent className='flex flex-col gap-6'>
         <span className='flex items-center justify-between'>
-          <div className='text-lg font-semibold'>{title}</div>
+          <div className='text-lg font-semibold'>{t(title)}</div>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={<Button variant='ghost' size='icon' className='text-muted-foreground size-6 rounded-full' />}
             >
               <EllipsisVerticalIcon />
-              <span className='sr-only'>Menu</span>
+              <span className='sr-only'>{t('Menu')}</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end'>
               <DropdownMenuGroup>
                 {listItems.map((item, index) => (
-                  <DropdownMenuItem key={index}>{item}</DropdownMenuItem>
+                  <DropdownMenuItem key={index}>{t(item)}</DropdownMenuItem>
                 ))}
               </DropdownMenuGroup>
             </DropdownMenuContent>
@@ -62,7 +67,7 @@ const TotalEarningCard = ({ earningData, title, earning, trend, percentage, comp
               <span className='text-sm'>{percentage}%</span>
             </span>
           </div>
-          <span className='text-muted-foreground text-sm'>{comparisonText}</span>
+          <span className='text-muted-foreground text-sm'>{t(comparisonText)}</span>
         </div>
       </CardContent>
       <CardContent className='flex flex-1 flex-col gap-4'>

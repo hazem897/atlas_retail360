@@ -14,8 +14,10 @@ import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const WorkspaceName = () => {
+  const { locale, t } = useLocale()
   const id = useId()
   const [open, setOpen] = useState(false)
   const [value, setValue] = useState<string>('Indian/Cocos')
@@ -26,7 +28,7 @@ const WorkspaceName = () => {
   const formattedTimezones = useMemo(() => {
     return timezones
       .map(timezone => {
-        const formatter = new Intl.DateTimeFormat('en', {
+        const formatter = new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-US', {
           timeZone: timezone,
           timeZoneName: 'shortOffset'
         })
@@ -44,30 +46,30 @@ const WorkspaceName = () => {
         }
       })
       .sort((a, b) => a.numericOffset - b.numericOffset) // Sort by numeric offset
-  }, [timezones])
+  }, [locale, timezones])
 
   return (
     <div>
       <div className='grid grid-cols-1 gap-10 lg:grid-cols-3'>
         {/* Workspace Name */}
         <div className='flex flex-col space-y-1'>
-          <h3 className='text-base font-semibold'>Workspace Name & TimeZone</h3>
-          <p className='text-muted-foreground text-sm'>Manage your workspace name and time zone settings.</p>
+          <h3 className='text-base font-semibold'>{t('Workspace Name & TimeZone')}</h3>
+          <p className='text-muted-foreground text-sm'>{t('Manage your workspace name and time zone settings.')}</p>
         </div>
         {/* Content */}
         <div className='space-y-6 lg:col-span-2'>
           {/* Workspace Name */}
           <div className='flex flex-col items-start gap-1'>
-            <Label htmlFor='workspace-name'>Workspace Name</Label>
-            <Input id='workspace-name' placeholder='Shadcn Studio' defaultValue='Shadcn Studio' />
+            <Label htmlFor='workspace-name'>{t('Workspace Name')}</Label>
+            <Input id='workspace-name' placeholder={t('Shadcn Studio')} defaultValue='Shadcn Studio' />
           </div>
           {/* Workspace ID */}
           <div className='w-full space-y-2'>
-            <Label htmlFor='app-id'>App ID</Label>
+            <Label htmlFor='app-id'>{t('App ID')}</Label>
             <Input
               id='app-id'
               type='text'
-              placeholder='App ID'
+              placeholder={t('App ID')}
               defaultValue='0b1c2d3e'
               className='read-only:bg-muted'
               readOnly
@@ -75,7 +77,7 @@ const WorkspaceName = () => {
           </div>
           {/* Workspace timezone */}
           <div className='w-full space-y-2'>
-            <Label htmlFor={id}>Timezone</Label>
+            <Label htmlFor={id}>{t('Timezone')}</Label>
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger
                 render={
@@ -92,16 +94,16 @@ const WorkspaceName = () => {
                   {value ? (
                     formattedTimezones.find(timezone => timezone.value === value)?.label
                   ) : (
-                    <span className='text-muted-foreground'>Select timezone</span>
+                    <span className='text-muted-foreground'>{t('Select timezone')}</span>
                   )}
                 </span>
                 <ChevronsUpDownIcon className='text-muted-foreground/80 shrink-0' aria-hidden='true' />
               </PopoverTrigger>
               <PopoverContent className='w-(--anchor-width) p-0'>
                 <Command>
-                  <CommandInput placeholder='Search timezone' />
+                  <CommandInput placeholder={t('Search timezone')} />
                   <CommandList>
-                    <CommandEmpty>No timezone found.</CommandEmpty>
+                    <CommandEmpty>{t('No timezone found.')}</CommandEmpty>
                     <CommandGroup>
                       {formattedTimezones.map(({ value: itemValue, label }) => (
                         <CommandItem
@@ -124,7 +126,7 @@ const WorkspaceName = () => {
           </div>
           <div className='flex justify-end'>
             <Button type='submit' className='max-sm:w-full'>
-              Save Changes
+              {t('Save Changes')}
             </Button>
           </div>
         </div>

@@ -1,6 +1,8 @@
 // React Imports
 import type { ReactNode } from 'react'
 
+import { LocaleProvider } from '@/contexts/LocaleContext'
+
 // Component Imports
 import { ThemeProvider } from './ThemeProvider'
 import { SidebarProvider } from './ui/sidebar'
@@ -13,11 +15,13 @@ type Props = {
 
 const Providers = ({ children, sidebarDefaultOpen }: Props) => {
   return (
-    <ThemeProvider attribute='class' defaultTheme='light' forcedTheme='light' enableSystem={false}>
-      <TooltipProvider>
-        <SidebarProvider defaultOpen={sidebarDefaultOpen}>{children}</SidebarProvider>
-      </TooltipProvider>
-    </ThemeProvider>
+    <LocaleProvider>
+      <ThemeProvider attribute='class' defaultTheme='light' storageKey='atlas-theme' enableSystem={false}>
+        <TooltipProvider>
+          <SidebarProvider defaultOpen={sidebarDefaultOpen}>{children}</SidebarProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+    </LocaleProvider>
   )
 }
 

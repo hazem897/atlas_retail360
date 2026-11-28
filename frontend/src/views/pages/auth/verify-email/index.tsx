@@ -1,8 +1,11 @@
+'use client'
+
 // Next Imports
 import Link from 'next/link'
 
 // Component Import
 import Logo from '@/components/shared/Logo'
+import { useLocale } from '@/contexts/LocaleContext'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -10,6 +13,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import AuthBackgroundShape from '@/assets/svg/auth-background-shape'
 
 const VerifyEmail = () => {
+  const { t } = useLocale()
+
   return (
     <div className='relative flex h-auto min-h-screen items-center justify-center overflow-x-hidden px-4 py-10 sm:px-6 lg:px-8'>
       <div className='absolute'>
@@ -23,10 +28,11 @@ const VerifyEmail = () => {
           </Link>
 
           <div className='text-center'>
-            <CardTitle className='mb-2 text-2xl font-semibold'>Verify your email</CardTitle>
+            <CardTitle className='mb-2 text-2xl font-semibold'>{t('Verify your email')}</CardTitle>
             <CardDescription className='text-base'>
-              An activation link has been sent to your email address: hello@example.com. Please check your inbox and
-              click on the link to complete the activation process.
+              {t(
+                'An activation link has been sent to your email address: hello@example.com. Please check your inbox and click on the link to complete the activation process.'
+              )}
             </CardDescription>
           </div>
         </CardHeader>
@@ -34,13 +40,13 @@ const VerifyEmail = () => {
         <CardContent className='px-6'>
           <div className='space-y-4'>
             <Button className='w-full' render={<Link href='#' />} nativeButton={false}>
-              Skip for now
+              {t('Skip for now')}
             </Button>
 
             <p className='text-muted-foreground text-center text-base'>
-              Didn&apos;t get the mail?{' '}
+              {t("Didn't get the mail?")}{' '}
               <Link href='#' className='text-card-foreground hover:underline'>
-                Resend
+                {t('Resend')}
               </Link>
             </p>
           </div>

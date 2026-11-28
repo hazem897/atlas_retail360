@@ -1,17 +1,16 @@
+'use client'
+
 // Type Imports
 import type { UserFilters, UserPlan, UserRole, UserStatus } from '@/types/apps/user-types'
 
 // Component Imports
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const ROLES: UserRole[] = ['Admin', 'Editor', 'Subscriber', 'Maintainer', 'Guest']
 const PLANS: UserPlan[] = ['Basic', 'Team', 'Enterprise']
 const STATUSES: UserStatus[] = ['Active', 'Pending', 'Suspended', 'Inactive']
-
-const ROLE_ITEMS = [{ label: 'All', value: 'all' }, ...ROLES.map(role => ({ label: role, value: role }))]
-const PLAN_ITEMS = [{ label: 'All', value: 'all' }, ...PLANS.map(plan => ({ label: plan, value: plan }))]
-const STATUS_ITEMS = [{ label: 'All', value: 'all' }, ...STATUSES.map(status => ({ label: status, value: status }))]
 
 export interface UserTableFiltersProps {
   filters: UserFilters
@@ -19,13 +18,18 @@ export interface UserTableFiltersProps {
 }
 
 export function UserTableFilters({ filters, onFilterChange }: UserTableFiltersProps) {
+  const { t } = useLocale()
+  const roleItems = [{ label: t('All'), value: 'all' }, ...ROLES.map(role => ({ label: t(role), value: role }))]
+  const planItems = [{ label: t('All'), value: 'all' }, ...PLANS.map(plan => ({ label: t(plan), value: plan }))]
+  const statusItems = [{ label: t('All'), value: 'all' }, ...STATUSES.map(status => ({ label: t(status), value: status }))]
+
   return (
     <div className='flex flex-col gap-4 border-b p-6'>
       <div className='grid grid-cols-1 gap-6 max-md:*:last:col-span-full sm:grid-cols-2 md:grid-cols-3'>
         <div className='flex w-full flex-col gap-2'>
-          <Label htmlFor='filter-role'>Select Role</Label>
+          <Label htmlFor='filter-role'>{t('Select Role')}</Label>
           <Select
-            items={ROLE_ITEMS}
+            items={roleItems}
             value={filters.role}
             onValueChange={(value: string | null) => {
               if (value) {
@@ -38,10 +42,10 @@ export function UserTableFilters({ filters, onFilterChange }: UserTableFiltersPr
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value='all'>All</SelectItem>
+                <SelectItem value='all'>{t('All')}</SelectItem>
                 {ROLES.map(role => (
                   <SelectItem key={role} value={role}>
-                    {role}
+                    {t(role)}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -50,9 +54,9 @@ export function UserTableFilters({ filters, onFilterChange }: UserTableFiltersPr
         </div>
 
         <div className='flex w-full flex-col gap-2'>
-          <Label htmlFor='filter-plan'>Select Plan</Label>
+          <Label htmlFor='filter-plan'>{t('Select Plan')}</Label>
           <Select
-            items={PLAN_ITEMS}
+            items={planItems}
             value={filters.plan}
             onValueChange={(value: string | null) => {
               if (value) {
@@ -65,10 +69,10 @@ export function UserTableFilters({ filters, onFilterChange }: UserTableFiltersPr
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value='all'>All</SelectItem>
+                <SelectItem value='all'>{t('All')}</SelectItem>
                 {PLANS.map(plan => (
                   <SelectItem key={plan} value={plan}>
-                    {plan}
+                    {t(plan)}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -77,9 +81,9 @@ export function UserTableFilters({ filters, onFilterChange }: UserTableFiltersPr
         </div>
 
         <div className='flex w-full flex-col gap-2'>
-          <Label htmlFor='filter-status'>Select Status</Label>
+          <Label htmlFor='filter-status'>{t('Select Status')}</Label>
           <Select
-            items={STATUS_ITEMS}
+            items={statusItems}
             value={filters.status}
             onValueChange={(value: string | null) => {
               if (value) {
@@ -92,10 +96,10 @@ export function UserTableFilters({ filters, onFilterChange }: UserTableFiltersPr
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value='all'>All</SelectItem>
+                <SelectItem value='all'>{t('All')}</SelectItem>
                 {STATUSES.map(status => (
                   <SelectItem key={status} value={status}>
-                    {status}
+                    {t(status)}
                   </SelectItem>
                 ))}
               </SelectGroup>

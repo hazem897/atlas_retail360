@@ -20,6 +20,7 @@ import type { MenuGroupSubItem, MenuItem, MenuLeafSubItem, MenuSubItem, NavItem 
 
 // Component Imports
 import { useAdmin } from '@/contexts/AdminContext'
+import { useLocale } from '@/contexts/LocaleContext'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
   DropdownMenu,
@@ -121,22 +122,26 @@ function getActiveBranchKeys(
 }
 
 // A single navigable link inside the icon-mode flyout, at either nesting level.
-const FlyoutMenuLink = ({ item, isActive }: { item: MenuLeafSubItem; isActive: boolean }) => (
-  <DropdownMenuItem
-    className={cn('justify-between gap-2', isActive && 'bg-primary/10 text-accent-foreground font-medium')}
-    render={<Link href={item.href} target={item.target} />}
-  >
-    <span className='truncate'>{item.label}</span>
-    <div className='flex items-center gap-2'>
-      {item.badge && (
-        <span className={cn('bg-primary/10 ml-auto rounded-full px-1.5 text-xs font-normal', item.badgeClassName)}>
-          {item.badge}
-        </span>
-      )}
-      {isExternalLink(item.href) && <SquareArrowOutUpRightIcon className='ml-auto size-3.5 shrink-0 opacity-50' />}
-    </div>
-  </DropdownMenuItem>
-)
+const FlyoutMenuLink = ({ item, isActive }: { item: MenuLeafSubItem; isActive: boolean }) => {
+  const { t } = useLocale()
+
+  return (
+    <DropdownMenuItem
+      className={cn('justify-between gap-2', isActive && 'bg-primary/10 text-accent-foreground font-medium')}
+      render={<Link href={item.href} target={item.target} />}
+    >
+      <span className='truncate'>{t(item.label)}</span>
+      <div className='flex items-center gap-2'>
+        {item.badge && (
+          <span className={cn('bg-primary/10 ml-auto rounded-full px-1.5 text-xs font-normal', item.badgeClassName)}>
+            {item.badge}
+          </span>
+        )}
+        {isExternalLink(item.href) && <SquareArrowOutUpRightIcon className='ml-auto size-3.5 shrink-0 opacity-50' />}
+      </div>
+    </DropdownMenuItem>
+  )
+}
 
 // Icon-mode stand-in for a collapsible menu item. The rail is too narrow to show the
 // inline sub-menu, so the children open in a dropdown to the right of the rail — with
@@ -155,6 +160,7 @@ const FlyoutMenuItem = ({
   searchParams: Pick<URLSearchParams, 'get'>
 }) => {
   const Tag = item.icon ? (Icon[item.icon] as ComponentType) : null
+  const { t } = useLocale()
 
   return (
     <SidebarMenuItem>
@@ -163,14 +169,14 @@ const FlyoutMenuItem = ({
           render={<SidebarMenuButton isActive={isChildActive} className='data-active:bg-primary/5!' />}
         >
           {Tag && <Tag />}
-          <span className='min-w-0 flex-1 truncate'>{item.label}</span>
+          <span className='min-w-0 flex-1 truncate'>{t(item.label)}</span>
           <ChevronRightIcon className='ml-auto' />
         </DropdownMenuTrigger>
         <DropdownMenuContent side='right' align='start' sideOffset={12} className='w-auto min-w-52'>
           {/* The label must live inside a Group — Base UI's GroupLabel throws without one. */}
           <DropdownMenuGroup>
             <DropdownMenuLabel className='text-foreground flex items-center gap-2 text-sm'>
-              <span className='truncate'>{item.label}</span>
+              <span className='truncate'>{t(item.label)}</span>
               {item.badge && (
                 <span className={cn('bg-primary/10 rounded-full px-1.5 text-xs font-normal', item.badgeClassName)}>
                   {item.badge}
@@ -188,7 +194,7 @@ const FlyoutMenuItem = ({
                       ) && 'bg-primary/10 text-accent-foreground font-medium'
                     )}
                   >
-                    <span className='truncate'>{subItem.label}</span>
+                    <span className='truncate'>{t(subItem.label)}</span>
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent sideOffset={9} className='w-auto min-w-48'>
                     {subItem.childItems.map(leaf => (
@@ -232,11 +238,13 @@ const SidebarGroupedMenuItems = ({
   isBranchOpen: (key: string) => boolean
   setOpenItem: (key: string, open: boolean) => void
 }) => {
+  const { t } = useLocale()
+
   return (
     <SidebarGroup>
       {groupLabel && (
         <SidebarGroupLabel className='text-sidebar-foreground/50 tracking-wider uppercase'>
-          {groupLabel}
+          {t(groupLabel)}
         </SidebarGroupLabel>
       )}
       <SidebarGroupContent>
@@ -275,14 +283,14 @@ const SidebarGroupedMenuItems = ({
                   <CollapsibleTrigger
                     render={
                       <SidebarMenuButton
-                        tooltip={item.label}
+                        tooltip={t(item.label)}
                         isActive={isChildActive}
                         className='data-active:bg-primary/5!'
                       />
                     }
                   >
                     {Tag && <Tag />}
-                    <span className={cn('min-w-0 flex-1 truncate', item.badge && 'pr-14')}>{item.label}</span>
+                    <span className={cn('min-w-0 flex-1 truncate', item.badge && 'pr-14')}>{t(item.label)}</span>
                     {item.badge && (
                       <SidebarMenuBadge
                         className={cn(
@@ -317,7 +325,7 @@ const SidebarGroupedMenuItems = ({
                                   />
                                 }
                               >
-                                {subItem.label}
+                                {t(subItem.label)}
                                 <ChevronRightIcon className='ml-auto shrink-0 transition-transform duration-200 group-data-open/subcollapsible:rotate-90' />
                               </CollapsibleTrigger>
                               <CollapsibleContent className='h-(--collapsible-panel-height) overflow-hidden transition-all duration-200 data-ending-style:h-0 data-starting-style:h-0'>
@@ -337,7 +345,7 @@ const SidebarGroupedMenuItems = ({
                                             !leaf.badge && isExternalLink(leaf.href) && 'pr-6'
                                           )}
                                         >
-                                          {leaf.label}
+                                          {t(leaf.label)}
                                         </span>
                                         {leaf.badge && (
                                           <SidebarMenuBadge
@@ -375,7 +383,7 @@ const SidebarGroupedMenuItems = ({
                                   !subItem.badge && isExternalLink(subItem.href) && 'pr-6'
                                 )}
                               >
-                                {subItem.label}
+                                {t(subItem.label)}
                               </span>
                               {subItem.badge && (
                                 <SidebarMenuBadge
@@ -402,7 +410,7 @@ const SidebarGroupedMenuItems = ({
             ) : (
               <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton
-                  tooltip={item.label}
+                  tooltip={t(item.label)}
                   render={<Link href={item.href} target={item.target} />}
                   isActive={pathname === item.href}
                   className='data-active:bg-primary/10!'
@@ -416,7 +424,7 @@ const SidebarGroupedMenuItems = ({
                       !item.badge && isExternalLink(item.href) && 'pr-6'
                     )}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </span>
                   {item.badge && (
                     <SidebarMenuBadge
@@ -447,6 +455,7 @@ const SidebarLayout = () => {
   const searchParams = useSearchParams()
   const { state, isMobile } = useSidebar()
   const { admin } = useAdmin()
+  const { t, locale } = useLocale()
 
   const name = admin?.name || 'Hazem KHALED'
   const role = admin?.role ? admin.role.replace('_', ' ') : 'SUPER ADMIN'
@@ -496,7 +505,7 @@ const SidebarLayout = () => {
   const isIconMode = state === 'collapsed' && !isMobile
 
   return (
-    <Sidebar collapsible='icon' variant='sidebar'>
+    <Sidebar side={locale === 'ar' ? 'right' : 'left'} collapsible='icon' variant='sidebar'>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -516,11 +525,11 @@ const SidebarLayout = () => {
                 />
               </div>
               <div className='flex flex-col items-start'>
-                <span className='text-sm font-bold tracking-tight text-[#12304A]'>
+                <span className='text-sm font-bold tracking-tight text-[#12304A] dark:text-slate-100'>
                   Atlas Retail <span className='text-[#0D9488]'>360</span>
                 </span>
                 <span className='text-[10px] font-semibold tracking-wider uppercase text-[#F59E0B]'>
-                  Sport. Plus loin ensemble.
+                  {t('Sport. Plus loin ensemble.')}
                 </span>
               </div>
             </SidebarMenuButton>
@@ -544,12 +553,12 @@ const SidebarLayout = () => {
         })}
       </SidebarContent>
 
-      <SidebarFooter className='border-t border-slate-200/60 p-3'>
+      <SidebarFooter className='border-t border-slate-200/60 p-3 dark:border-slate-800'>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size='lg'
-              className='gap-3 rounded-xl p-2 hover:bg-slate-100 transition-colors'
+              className='gap-3 rounded-xl p-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800'
               render={<Link href='/profile' />}
             >
               {avatarUrl ? (
@@ -569,7 +578,7 @@ const SidebarLayout = () => {
                 </div>
               )}
               <div className='flex flex-col items-start truncate'>
-                <span className='truncate text-xs font-bold text-[#12304A]'>{name}</span>
+                <span className='truncate text-xs font-bold text-[#12304A] dark:text-slate-100'>{name}</span>
                 <span className='truncate text-[10px] font-extrabold uppercase tracking-wider text-[#0D9488]'>
                   {role}
                 </span>

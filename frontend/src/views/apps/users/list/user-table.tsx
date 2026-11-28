@@ -6,6 +6,8 @@ import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-tabl
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 
 // Type Imports
+import { enUS, fr } from 'date-fns/locale'
+
 import type { AppUser, UserSorting } from '@/types/apps/user-types'
 
 // Component Imports
@@ -13,7 +15,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 // Util Imports
 import { cn } from '@/lib/utils'
-import { userTableColumns } from './user-table-columns'
+import { createUserTableColumns } from './user-table-columns'
+import { useLocale } from '@/contexts/LocaleContext'
 
 export interface UserTableProps {
   paginatedUsers: AppUser[]
@@ -23,6 +26,8 @@ export interface UserTableProps {
 }
 
 export function UserTable({ paginatedUsers, totalPages, sorting, onSortingChange }: UserTableProps) {
+  const { locale, t } = useLocale()
+  const userTableColumns = createUserTableColumns(t, locale === 'fr' ? fr : enUS)
   const sortingState: SortingState = sorting ? [sorting] : []
 
   const handleSortingChange = (updater: Updater<SortingState>) => {
@@ -112,7 +117,7 @@ export function UserTable({ paginatedUsers, totalPages, sorting, onSortingChange
         ) : (
           <TableRow>
             <TableCell colSpan={userTableColumns.length} className='h-24 text-center'>
-              No results.
+              {t('No results.')}
             </TableCell>
           </TableRow>
         )}

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useLocale } from '@/contexts/LocaleContext'
 
 type NotificationChannel = keyof Pick<UserNotificationSetting, 'email' | 'browser' | 'app'>
 
@@ -22,6 +23,7 @@ export interface NotificationsTabProps {
 }
 
 export function NotificationsTab({ user }: NotificationsTabProps) {
+  const { t } = useLocale()
   const [settings, setSettings] = useState<UserNotificationSetting[]>(user.notificationSettings ?? [])
 
   const handleToggle = (id: string, channel: NotificationChannel, value: boolean) => {
@@ -31,32 +33,32 @@ export function NotificationsTab({ user }: NotificationsTabProps) {
   return (
     <Card className='gap-0 py-0'>
       <CardHeader className='border-b px-6 py-4'>
-        <CardTitle className='text-base'>Notifications</CardTitle>
+        <CardTitle className='text-base'>{t('Notifications')}</CardTitle>
         <p className='text-muted-foreground text-sm'>
-          Choose how {user.name} receives notifications for account activity.
+          {t('Choose how')} {user.name} {t('receives notifications for account activity.')}
         </p>
       </CardHeader>
       <CardContent className='px-0 pb-0'>
         <Table>
           <TableHeader>
             <TableRow className='hover:bg-transparent'>
-              <TableHead className='text-muted-foreground pl-6'>Type</TableHead>
+              <TableHead className='text-muted-foreground pl-6'>{t('Type')}</TableHead>
               <TableHead className='text-muted-foreground text-center'>
                 <div className='flex items-center justify-center gap-1.5'>
                   <MailIcon className='size-4' />
-                  Email
+                  {t('Email')}
                 </div>
               </TableHead>
               <TableHead className='text-muted-foreground text-center'>
                 <div className='flex items-center justify-center gap-1.5'>
                   <MonitorIcon className='size-4' />
-                  Browser
+                  {t('Browser')}
                 </div>
               </TableHead>
               <TableHead className='text-muted-foreground pr-6 text-center'>
                 <div className='flex items-center justify-center gap-1.5'>
                   <SmartphoneIcon className='size-4' />
-                  App
+                  {t('App')}
                 </div>
               </TableHead>
             </TableRow>
@@ -65,7 +67,7 @@ export function NotificationsTab({ user }: NotificationsTabProps) {
             {settings.length === 0 ? (
               <TableRow className='hover:bg-transparent'>
                 <TableCell colSpan={4} className='text-muted-foreground py-8 text-center text-sm'>
-                  No notification settings found.
+                  {t('No notification settings found.')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -79,21 +81,21 @@ export function NotificationsTab({ user }: NotificationsTabProps) {
                     <Switch
                       checked={setting.email}
                       onCheckedChange={value => handleToggle(setting.id, 'email', value)}
-                      aria-label={`${setting.title} email notifications`}
+                      aria-label={`${setting.title} ${t('email notifications')}`}
                     />
                   </TableCell>
                   <TableCell className='text-center'>
                     <Switch
                       checked={setting.browser}
                       onCheckedChange={value => handleToggle(setting.id, 'browser', value)}
-                      aria-label={`${setting.title} browser notifications`}
+                      aria-label={`${setting.title} ${t('browser notifications')}`}
                     />
                   </TableCell>
                   <TableCell className='pr-6 text-center'>
                     <Switch
                       checked={setting.app}
                       onCheckedChange={value => handleToggle(setting.id, 'app', value)}
-                      aria-label={`${setting.title} app notifications`}
+                      aria-label={`${setting.title} ${t('app notifications')}`}
                     />
                   </TableCell>
                 </TableRow>
@@ -102,7 +104,7 @@ export function NotificationsTab({ user }: NotificationsTabProps) {
           </TableBody>
         </Table>
         <div className='flex justify-end border-t px-6 py-4'>
-          <Button>Save Changes</Button>
+          <Button>{t('Save Changes')}</Button>
         </div>
       </CardContent>
     </Card>

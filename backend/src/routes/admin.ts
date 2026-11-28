@@ -487,7 +487,7 @@ router.post('/users', async (request, response) => {
     return response.status(emailSent ? 201 : 502).json({
       success: emailSent,
       message: emailSent
-        ? 'Le serveur de messagerie a accepté les accès. Vérifiez la boîte de réception et les courriers indésirables.'
+        ? 'Les accès ont été transmis au serveur de messagerie. Vérifiez la boîte de réception et les courriers indésirables ; le délai de réception dépend du fournisseur.'
         : 'Compte créé, mais le serveur de messagerie a refusé l’envoi. Vérifiez la configuration SMTP puis renvoyez les accès.',
       user: { id: createdAdminId, name: normalizedName, email: normalizedEmail, role, zones },
     })
@@ -559,7 +559,7 @@ router.post('/users/:id/resend-credentials', async (request, response) => {
       await client.query('COMMIT')
       return response.json({
         success: true,
-        message: 'Le serveur de messagerie a accepté les nouveaux accès. Vérifiez la boîte de réception et les courriers indésirables.',
+        message: 'Les nouveaux accès ont été transmis au serveur de messagerie. Vérifiez la boîte de réception et les courriers indésirables ; le délai de réception dépend du fournisseur.',
       })
     } catch (error) {
       await client.query('ROLLBACK')

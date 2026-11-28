@@ -5,6 +5,8 @@ import { format } from 'date-fns'
 import { CheckIcon, DownloadIcon } from 'lucide-react'
 
 // Type Imports
+import { enUS, fr } from 'date-fns/locale'
+
 import type { AppUser, InvoiceStatus } from '@/types/apps/user-types'
 
 // Component Imports
@@ -16,6 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const INVOICE_STATUS_STYLES: Record<InvoiceStatus, string> = {
   paid: 'bg-green-600/10 text-green-600 dark:bg-green-400/10 dark:text-green-400',
@@ -33,6 +36,9 @@ export interface BillingTabProps {
 }
 
 export function BillingTab({ user }: BillingTabProps) {
+  const { locale, t } = useLocale()
+  const dateLocale = locale === 'fr' ? fr : enUS
+  const currencyLocale = locale === 'fr' ? 'fr-FR' : 'en-US'
   const billingPlan = user.billingPlan
   const invoices = user.invoices ?? []
   const daysProgress = billingPlan ? Math.round((billingPlan.daysUsed / billingPlan.totalDays) * 100) : 0
@@ -41,43 +47,45 @@ export function BillingTab({ user }: BillingTabProps) {
     <div className='space-y-6'>
       <Card>
         <CardHeader>
-          <CardTitle className='text-base'>Current Plan</CardTitle>
+          <CardTitle className='text-base'>{t('Current Plan')}</CardTitle>
         </CardHeader>
         <CardContent className='space-y-6'>
           {!billingPlan ? (
-            <p className='text-muted-foreground text-sm'>No billing plan assigned.</p>
+            <p className='text-muted-foreground text-sm'>{t('No billing plan assigned.')}</p>
           ) : (
             <>
               <div className='flex flex-wrap items-start justify-between gap-4'>
                 <div>
                   <div className='flex items-center gap-2'>
                     <h3 className='text-lg font-semibold'>{billingPlan.name}</h3>
-                    {billingPlan.isPopular ? <Badge variant='secondary'>Popular</Badge> : null}
+                    {billingPlan.isPopular ? <Badge variant='secondary'>{t('Popular')}</Badge> : null}
                   </div>
                   <p className='text-muted-foreground mt-1 text-sm'>
-                    {user.plan} plan · {user.billing}
+                    {user.plan} {t('plan')} · {user.billing}
                   </p>
                 </div>
                 <div className='text-right'>
                   <p className='text-2xl font-semibold'>
-                    ${billingPlan.price}
+                    {new Intl.NumberFormat(currencyLocale, { style: 'currency', currency: 'USD' }).format(
+                      billingPlan.price
+                    )}
                     <span className='text-muted-foreground text-sm font-normal'>/{billingPlan.period}</span>
                   </p>
                   <Button variant='outline' size='sm' className='mt-2'>
-                    Upgrade Plan
+                    {t('Upgrade Plan')}
                   </Button>
                 </div>
               </div>
 
               <div className='space-y-2'>
                 <div className='flex items-center justify-between text-sm'>
-                  <span className='text-muted-foreground'>Days</span>
+                  <span className='text-muted-foreground'>{t('Days')}</span>
                   <span>
-                    {billingPlan.daysUsed} of {billingPlan.totalDays} Days
+                    {billingPlan.daysUsed} {t('of')} {billingPlan.totalDays} {t('Days')}
                   </span>
                 </div>
                 <Progress value={daysProgress} className='*:data-[slot=progress-track]:h-2' />
-                <p className='text-muted-foreground text-xs'>{daysProgress}% of billing period used</p>
+                <p className='text-muted-foreground text-xs'>{daysProgress}% {t('of billing period used')}</p>
               </div>
 
               <ul className='grid gap-2 sm:grid-cols-2'>
@@ -95,24 +103,24 @@ export function BillingTab({ user }: BillingTabProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle className='text-base'>Billing Details</CardTitle>
+          <CardTitle className='text-base'>{t('Billing Details')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className='grid gap-4 sm:grid-cols-2'>
             <div>
-              <p className='text-muted-foreground text-sm'>Company</p>
+              <p className='text-muted-foreground text-sm'>{t('Company')}</p>
               <p className='font-medium'>{user.company ?? '—'}</p>
             </div>
             <div>
-              <p className='text-muted-foreground text-sm'>Billing Email</p>
+              <p className='text-muted-foreground text-sm'>{t('Billing Email')}</p>
               <p className='font-medium'>{user.billingEmail ?? user.email}</p>
             </div>
             <div>
-              <p className='text-muted-foreground text-sm'>Tax ID</p>
+              <p className='text-muted-foreground text-sm'>{t('Tax ID')}</p>
               <p className='font-medium'>{user.taxId ?? '—'}</p>
             </div>
             <div>
-              <p className='text-muted-foreground text-sm'>Country</p>
+              <p className='text-muted-foreground text-sm'>{t('Country')}</p>
               <p className='font-medium'>{user.country ?? '—'}</p>
             </div>
           </div>
@@ -121,21 +129,21 @@ export function BillingTab({ user }: BillingTabProps) {
 
       <Card className='gap-0 py-0'>
         <CardHeader className='border-b px-6 py-4'>
-          <CardTitle className='text-base'>Invoice History</CardTitle>
+          <CardTitle className='text-base'>{t('Invoice History')}</CardTitle>
         </CardHeader>
         {invoices.length === 0 ? (
           <CardContent className='py-8'>
-            <p className='text-muted-foreground text-sm'>No invoices found.</p>
+            <p className='text-muted-foreground text-sm'>{t('No invoices found.')}</p>
           </CardContent>
         ) : (
           <Table>
             <TableHeader>
               <TableRow className='hover:bg-transparent'>
-                <TableHead className='text-muted-foreground pl-6'>Invoice</TableHead>
-                <TableHead className='text-muted-foreground'>Status</TableHead>
-                <TableHead className='text-muted-foreground'>Total</TableHead>
-                <TableHead className='text-muted-foreground'>Issued Date</TableHead>
-                <TableHead className='text-muted-foreground pr-6 text-right'>Action</TableHead>
+                <TableHead className='text-muted-foreground pl-6'>{t('Invoice')}</TableHead>
+                <TableHead className='text-muted-foreground'>{t('Status')}</TableHead>
+                <TableHead className='text-muted-foreground'>{t('Total')}</TableHead>
+                <TableHead className='text-muted-foreground'>{t('Issued Date')}</TableHead>
+                <TableHead className='text-muted-foreground pr-6 text-right'>{t('Action')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -147,12 +155,14 @@ export function BillingTab({ user }: BillingTabProps) {
                       {formatInvoiceStatus(invoice.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell>${invoice.total.toLocaleString()}</TableCell>
+                  <TableCell>
+                    {new Intl.NumberFormat(currencyLocale, { style: 'currency', currency: 'USD' }).format(invoice.total)}
+                  </TableCell>
                   <TableCell className='text-muted-foreground'>
-                    {format(new Date(invoice.issuedDate), 'MMM dd, yyyy')}
+                    {format(new Date(invoice.issuedDate), 'PP', { locale: dateLocale })}
                   </TableCell>
                   <TableCell className='pr-6 text-right'>
-                    <Button variant='ghost' size='icon' aria-label={`Download ${invoice.number}`}>
+                    <Button variant='ghost' size='icon' aria-label={`${t('Download')} ${invoice.number}`}>
                       <DownloadIcon className='size-4' />
                     </Button>
                   </TableCell>

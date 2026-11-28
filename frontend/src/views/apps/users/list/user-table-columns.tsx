@@ -24,6 +24,8 @@ import {
 } from 'lucide-react'
 
 // Type Imports
+import type { Locale as DateFnsLocale } from 'date-fns'
+
 import type { AppUser, UserBilling, UserRole, UserStatus } from '@/types/apps/user-types'
 
 // Component Imports
@@ -45,6 +47,7 @@ import { getInitialsFromName } from '@/configs/mailConfig'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const ROLE_ICONS: Record<UserRole, ReactNode> = {
   Admin: <UserRoundIcon className='size-4 text-green-600 dark:text-green-400' />,
@@ -78,6 +81,8 @@ const formatBilling = (billing: UserBilling): string => {
 }
 
 function UserRowActions({ user }: { user: AppUser }) {
+  const { t } = useLocale()
+
   return (
     <div className='flex items-center gap-1'>
       <Tooltip>
@@ -86,7 +91,7 @@ function UserRowActions({ user }: { user: AppUser }) {
             <Button
               variant='ghost'
               size='icon'
-              aria-label='View user'
+              aria-label={t('View user')}
               render={<Link href='/apps/users/view' />}
               nativeButton={false}
             />
@@ -95,46 +100,46 @@ function UserRowActions({ user }: { user: AppUser }) {
           <EyeIcon className='size-4.5' />
         </TooltipTrigger>
         <TooltipContent>
-          <p>View</p>
+          <p>{t('View')}</p>
         </TooltipContent>
       </Tooltip>
 
       <Tooltip>
-        <TooltipTrigger render={<Button variant='ghost' size='icon' aria-label='Delete user' />}>
+        <TooltipTrigger render={<Button variant='ghost' size='icon' aria-label={t('Delete user')} />}>
           <Trash2Icon className='size-4.5' />
         </TooltipTrigger>
         <TooltipContent>
-          <p>Delete</p>
+          <p>{t('Delete')}</p>
         </TooltipContent>
       </Tooltip>
 
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button size='icon' variant='ghost' aria-label='Open actions' />}>
+        <DropdownMenuTrigger render={<Button size='icon' variant='ghost' aria-label={t('Open actions')} />}>
           <EllipsisVerticalIcon className='size-4.5' aria-hidden='true' />
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
           <DropdownMenuGroup>
             <DropdownMenuItem>
               <PencilIcon className='size-4' />
-              Edit User
+              {t('Edit User')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {user.status !== 'Suspended' ? (
               <DropdownMenuItem>
                 <UserXIcon className='size-4' />
-                Suspend
+                {t('Suspend')}
               </DropdownMenuItem>
             ) : null}
             {user.status !== 'Active' ? (
               <DropdownMenuItem>
                 <UserCheckIcon className='size-4' />
-                Activate
+                {t('Activate')}
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem variant='destructive'>
               <Trash2Icon className='size-4' />
-              Delete
+              {t('Delete')}
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
@@ -143,10 +148,13 @@ function UserRowActions({ user }: { user: AppUser }) {
   )
 }
 
-export const userTableColumns: ColumnDef<AppUser>[] = [
+export const createUserTableColumns = (
+  t: (message: string) => string,
+  dateLocale: DateFnsLocale
+): ColumnDef<AppUser>[] => [
   {
     id: 'user',
-    header: 'User',
+    header: t('User'),
     accessorKey: 'name',
     cell: ({ row }) => (
       <div className='flex items-center gap-2'>
@@ -165,7 +173,7 @@ export const userTableColumns: ColumnDef<AppUser>[] = [
   },
   {
     id: 'role',
-    header: 'Role',
+    header: t('Role'),
     accessorKey: 'role',
     cell: ({ row }) => {
       const role = row.original.role
@@ -181,21 +189,21 @@ export const userTableColumns: ColumnDef<AppUser>[] = [
   },
   {
     id: 'plan',
-    header: 'Plan',
+    header: t('Plan'),
     accessorKey: 'plan',
     cell: ({ row }) => <span className='text-muted-foreground'>{row.original.plan}</span>,
     enableSorting: true
   },
   {
     id: 'billing',
-    header: 'Billing',
+    header: t('Billing'),
     accessorKey: 'billing',
     cell: ({ row }) => <span className='text-muted-foreground'>{formatBilling(row.original.billing)}</span>,
     enableSorting: true
   },
   {
     id: 'status',
-    header: 'Status',
+    header: t('Status'),
     accessorKey: 'status',
     cell: ({ row }) => {
       const status = row.original.status
@@ -212,14 +220,14 @@ export const userTableColumns: ColumnDef<AppUser>[] = [
   },
   {
     id: 'joinedDate',
-    header: 'Joined Date',
+    header: t('Joined Date'),
     accessorKey: 'joinedDate',
-    cell: ({ row }) => <span>{format(new Date(row.original.joinedDate), 'dd MMM yyyy')}</span>,
+    cell: ({ row }) => <span>{format(new Date(row.original.joinedDate), 'dd MMM yyyy', { locale: dateLocale })}</span>,
     enableSorting: true
   },
   {
     id: 'actions',
-    header: () => 'Actions',
+    header: () => t('Actions'),
     cell: ({ row }) => <UserRowActions user={row.original} />,
     enableHiding: false,
     enableSorting: false

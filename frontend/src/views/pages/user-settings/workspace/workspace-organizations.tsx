@@ -1,3 +1,5 @@
+'use client'
+
 // Next Imports
 import Link from 'next/link'
 
@@ -9,8 +11,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const WorkspaceOrganizations = () => {
+  const { t } = useLocale()
+
   const organizations = [
     {
       id: 'notion',
@@ -37,8 +42,8 @@ const WorkspaceOrganizations = () => {
       <div className='grid grid-cols-1 gap-10 lg:grid-cols-3'>
         {/* Workspace Organizations */}
         <div className='flex flex-col space-y-1'>
-          <h3 className='text-base font-semibold'>Organizations</h3>
-          <p className='text-muted-foreground text-sm'>Manage your workspace organizations and settings.</p>
+          <h3 className='text-base font-semibold'>{t('Organizations')}</h3>
+          <p className='text-muted-foreground text-sm'>{t('Manage your workspace organizations and settings.')}</p>
         </div>
         {/* Content */}
         <div className='space-y-6 lg:col-span-2'>
@@ -53,7 +58,7 @@ const WorkspaceOrganizations = () => {
                         <Link href='#' className='font-medium text-sky-600 hover:underline dark:text-sky-400'>
                           {org.name}
                         </Link>{' '}
-                        {org.description}
+                        {t(org.description)}
                       </p>
                     </div>
                     <Dialog>
@@ -66,18 +71,18 @@ const WorkspaceOrganizations = () => {
                         }
                       >
                         <Trash2Icon />
-                        Leave
+                        {t('Leave')}
                       </DialogTrigger>
                       <DialogContent className='sm:max-w-md'>
                         <DialogHeader className='space-y-2'>
-                          <DialogTitle>Are you sure?</DialogTitle>
+                          <DialogTitle>{t('Are you sure?')}</DialogTitle>
                           <div className='text-muted-foreground text-sm'>
-                            Are you sure you want to leave this organization?
+                            {t('Are you sure you want to leave this organization?')}
                           </div>
                         </DialogHeader>
                         <div className='flex flex-col-reverse gap-4 sm:flex-row sm:justify-end'>
-                          <DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
-                          <DialogClose render={<Button variant='destructive' />}>Leave</DialogClose>
+                          <DialogClose render={<Button variant='outline' />}>{t('Cancel')}</DialogClose>
+                          <DialogClose render={<Button variant='destructive' />}>{t('Leave')}</DialogClose>
                         </div>
                       </DialogContent>
                     </Dialog>

@@ -8,11 +8,14 @@ import { ArrowUpIcon } from 'lucide-react'
 
 // Component Imports
 import { Button } from '@/components/ui/button'
+import { useLocale } from '@/contexts/LocaleContext'
 
 // Util Imports
 import { cn } from '@/lib/utils'
 
 const ScrollToTop = () => {
+  const { t } = useLocale()
+
   // States
   const [showScrollButton, setShowScrollButton] = useState(false)
 
@@ -46,7 +49,7 @@ const ScrollToTop = () => {
       onClick={scrollToTop}
     >
       <ArrowUpIcon />
-      <span className='sr-only'>Scroll to top</span>
+      <span className='sr-only'>{t('Scroll to top')}</span>
     </Button>
   )
 }

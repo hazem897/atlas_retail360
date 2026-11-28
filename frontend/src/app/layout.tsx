@@ -25,8 +25,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang='fr' className='light' style={{ colorScheme: 'light' }} suppressHydrationWarning>
-      <body className={cn('min-h-screen bg-[#F4F6F8] font-sans text-[#111827] antialiased')}>
+    <html lang='fr' suppressHydrationWarning>
+      <body className={cn('min-h-screen bg-background font-sans text-foreground antialiased')}>
         <NuqsAdapter>
           <Providers>
             <TooltipProvider>

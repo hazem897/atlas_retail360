@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import type { LucideIcon } from 'lucide-react'
 import { ArchiveIcon, ArchiveXIcon, FileIcon, InboxIcon, SendIcon, TrashIcon } from 'lucide-react'
@@ -19,6 +21,7 @@ import {
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const statusIcons: Record<EmailStatus, LucideIcon> = {
   inbox: InboxIcon,
@@ -48,12 +51,14 @@ const MailNav = ({
   onStatusChange,
   onLabelChange
 }: MailNavProps) => {
+  const { t } = useLocale()
+
   // Props
 
   return (
     <div className='flex flex-1 flex-col gap-4 overflow-auto p-3 max-lg:pt-0'>
       <div>
-        <p className='text-muted-foreground px-2 pb-2.5 text-[11px] font-medium uppercase'>Mailboxes</p>
+        <p className='text-muted-foreground px-2 pb-2.5 text-[11px] font-medium uppercase'>{t('Mailboxes')}</p>
         <nav className='grid gap-1'>
           {statusNavItems.map(statusItem => {
             const StatusIcon = statusIcons[statusItem.id]
@@ -76,13 +81,13 @@ const MailNav = ({
                   }
                 >
                   <StatusIcon className='size-4 shrink-0 opacity-70' />
-                  {statusItem.label}
+                  {t(statusItem.label)}
                   {statusItem.count > 0 && (
                     <span className='text-muted-foreground ml-auto text-xs tabular-nums'>{statusItem.count}</span>
                   )}
                 </TooltipTrigger>
                 <TooltipContent side='right' className='flex items-center gap-2'>
-                  {statusItem.label}
+                  {t(statusItem.label)}
                   {statusItem.count > 0 && <span className='text-primary-foreground ml-auto'>{statusItem.count}</span>}
                 </TooltipContent>
               </Tooltip>
@@ -94,7 +99,7 @@ const MailNav = ({
       <Separator />
 
       <div>
-        <p className='text-muted-foreground px-2 pb-2.5 text-[11px] font-medium uppercase'>Labels</p>
+        <p className='text-muted-foreground px-2 pb-2.5 text-[11px] font-medium uppercase'>{t('Labels')}</p>
         <nav className='grid gap-1'>
           {labelNavItems.map(labelItem => {
             const labelStyle = MAIL_LABEL_STYLES.find(labelStyleItem => labelStyleItem.id === labelItem.id)
@@ -117,13 +122,13 @@ const MailNav = ({
                   }
                 >
                   <span className={cn('size-2 shrink-0 rounded-full', labelStyle?.color)} />
-                  {labelItem.label}
+                  {t(labelItem.label)}
                   {labelItem.count > 0 && (
                     <span className='text-muted-foreground ml-auto text-xs tabular-nums'>{labelItem.count}</span>
                   )}
                 </TooltipTrigger>
                 <TooltipContent side='right' className='flex items-center gap-2'>
-                  {labelItem.label}
+                  {t(labelItem.label)}
                   {labelItem.count > 0 && <span className='text-primary-foreground ml-auto'>{labelItem.count}</span>}
                 </TooltipContent>
               </Tooltip>

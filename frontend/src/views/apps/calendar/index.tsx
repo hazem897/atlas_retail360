@@ -18,6 +18,8 @@ import {
 import { CalendarCheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react'
 
 // Type Imports
+import { enUS, fr } from 'date-fns/locale'
+
 import type { CalendarView } from '@/types/apps/calendar-types'
 
 // Component Imports
@@ -39,6 +41,7 @@ import { cn } from '@/lib/utils'
 // Data Imports
 import { EventGap, EventHeight, WeekCellsHeight } from '@/assets/data/constants'
 import { db } from '@/fake-db/apps/calendar'
+import { useLocale } from '@/contexts/LocaleContext'
 
 export interface EventCalendarProps {
   className?: string
@@ -46,6 +49,8 @@ export interface EventCalendarProps {
 }
 
 export function EventCalendar({ className, initialView = 'month' }: EventCalendarProps) {
+  const { locale, t } = useLocale()
+  const dateLocale = locale === 'fr' ? fr : enUS
   const [currentDate, setCurrentDate] = useState(() => new Date())
   const [view, setView] = useState<CalendarView>(initialView)
 
@@ -101,32 +106,32 @@ export function EventCalendar({ className, initialView = 'month' }: EventCalenda
 
   const viewTitle = useMemo(() => {
     if (view === 'month') {
-      return format(currentDate, 'MMMM yyyy')
+      return format(currentDate, 'MMMM yyyy', { locale: dateLocale })
     } else if (view === 'week') {
       const start = startOfWeek(currentDate, { weekStartsOn: 0 })
       const end = endOfWeek(currentDate, { weekStartsOn: 0 })
 
       if (isSameMonth(start, end)) {
-        return format(start, 'MMMM yyyy')
+        return format(start, 'MMMM yyyy', { locale: dateLocale })
       } else {
-        return `${format(start, 'MMM')} - ${format(end, 'MMM yyyy')}`
+        return `${format(start, 'MMM', { locale: dateLocale })} - ${format(end, 'MMM yyyy', { locale: dateLocale })}`
       }
     } else if (view === 'day') {
       return (
         <>
           <span className='min-[480px]:hidden' aria-hidden='true'>
-            {format(currentDate, 'MMM d, yyyy')}
+            {format(currentDate, 'MMM d, yyyy', { locale: dateLocale })}
           </span>
           <span className='max-[479px]:hidden md:hidden' aria-hidden='true'>
-            {format(currentDate, 'MMMM d, yyyy')}
+            {format(currentDate, 'MMMM d, yyyy', { locale: dateLocale })}
           </span>
-          <span className='max-md:hidden'>{format(currentDate, 'EEE MMMM d, yyyy')}</span>
+          <span className='max-md:hidden'>{format(currentDate, 'EEE MMMM d, yyyy', { locale: dateLocale })}</span>
         </>
       )
     } else {
-      return format(currentDate, 'MMMM yyyy')
+      return format(currentDate, 'MMMM yyyy', { locale: dateLocale })
     }
-  }, [currentDate, view])
+  }, [currentDate, dateLocale, view])
 
   return (
     <div className='bg-card flex flex-col rounded-lg border'>
@@ -145,14 +150,14 @@ export function EventCalendar({ className, initialView = 'month' }: EventCalenda
             <div className='flex items-center gap-1'>
               <Button className='max-sm:hidden md:max-lg:h-8'>
                 <PlusIcon size={16} aria-hidden='true' />
-                <span>New event</span>
+                <span>{t('New event')}</span>
               </Button>
               <Button size='icon-sm' className='sm:hidden'>
                 <PlusIcon size={16} aria-hidden='true' />
               </Button>
               <Button variant='outline' className='max-sm:hidden md:max-lg:h-8' onClick={goToToday}>
                 <CalendarCheckIcon size={16} aria-hidden='true' />
-                <span>Today</span>
+                <span>{t('Today')}</span>
               </Button>
               <Button variant='outline' size='icon-sm' className='sm:hidden' onClick={goToToday}>
                 <CalendarCheckIcon size={16} aria-hidden='true' />
@@ -160,11 +165,11 @@ export function EventCalendar({ className, initialView = 'month' }: EventCalenda
             </div>
           </div>
           <div className='flex items-center gap-1'>
-            <Button variant='ghost' size='icon-sm' onClick={goToPrevious} aria-label='Previous'>
+            <Button variant='ghost' size='icon-sm' onClick={goToPrevious} aria-label={t('Previous')}>
               <ChevronLeftIcon size={16} aria-hidden='true' />
             </Button>
             <h2 className='text-sm font-semibold sm:text-lg md:text-xl'>{viewTitle}</h2>
-            <Button variant='ghost' size='icon-sm' onClick={goToNext} aria-label='Next'>
+            <Button variant='ghost' size='icon-sm' onClick={goToNext} aria-label={t('Next')}>
               <ChevronRightIcon size={16} aria-hidden='true' />
             </Button>
           </div>
@@ -173,21 +178,21 @@ export function EventCalendar({ className, initialView = 'month' }: EventCalenda
               <DropdownMenuTrigger render={<Button variant='outline' className='max-sm:h-8!' />}>
                 <span>
                   <span className='sm:hidden' aria-hidden='true'>
-                    {view.charAt(0).toUpperCase()}
+                    {t(view.charAt(0).toUpperCase() + view.slice(1))}
                   </span>
-                  <span className='max-sm:sr-only'>{view.charAt(0).toUpperCase() + view.slice(1)}</span>
+                  <span className='max-sm:sr-only'>{t(view.charAt(0).toUpperCase() + view.slice(1))}</span>
                 </span>
                 <ChevronDownIcon className='-me-1 opacity-60' size={16} aria-hidden='true' />
               </DropdownMenuTrigger>
               <DropdownMenuContent align='end' className='min-w-32'>
                 <DropdownMenuItem onClick={() => setView('month')}>
-                  Month <DropdownMenuShortcut>M</DropdownMenuShortcut>
+                  {t('Month')} <DropdownMenuShortcut>M</DropdownMenuShortcut>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setView('week')}>
-                  Week <DropdownMenuShortcut>W</DropdownMenuShortcut>
+                  {t('Week')} <DropdownMenuShortcut>W</DropdownMenuShortcut>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setView('day')}>
-                  Day <DropdownMenuShortcut>D</DropdownMenuShortcut>
+                  {t('Day')} <DropdownMenuShortcut>D</DropdownMenuShortcut>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

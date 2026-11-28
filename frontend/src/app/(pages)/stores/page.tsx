@@ -4,9 +4,13 @@ import { useState, useEffect } from 'react'
 
 import { MapPin, Globe, Building, CheckCircle2 } from 'lucide-react'
 
+import { useLocale } from '@/contexts/LocaleContext'
+
 import { apiFetch } from '@/lib/api'
 
 export default function StoresPage() {
+  const { t, locale } = useLocale()
+  const formattingLocale = locale === 'fr' ? 'fr-FR' : 'en-GB'
   const [stores, setStores] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -25,21 +29,21 @@ export default function StoresPage() {
       <div className='flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between'>
         <div>
           <h1 className='text-2xl font-extrabold tracking-tight text-[#12304A]'>
-            Réseau Magasins & E-Commerce
+            {t("Réseau Magasins & E-Commerce")}
           </h1>
           <p className='text-sm text-[#334155]'>
-            12 points de vente physiques en Tunisie, France et Suisse + 1 plateforme eCommerce internationale.
+            {t("12 points de vente physiques en Tunisie, France et Suisse + 1 plateforme eCommerce internationale.")}
           </p>
         </div>
         <div className='flex items-center gap-2'>
           <span className='rounded-full bg-[#0D9488]/10 px-3 py-1 text-xs font-bold text-[#0D9488]'>
-            13 Sites Opérationnels
+            {t('13 Sites Opérationnels')}
           </span>
         </div>
       </div>
 
       {loading ? (
-        <div className='flex h-64 items-center justify-center text-sm text-slate-500'>Chargement des magasins...</div>
+        <div className='flex h-64 items-center justify-center text-sm text-slate-500'>{t("Chargement des magasins...")}</div>
       ) : (
         <div className='grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3'>
           {stores.map((store) => (
@@ -60,7 +64,11 @@ export default function StoresPage() {
                     }`}
                   >
                     <CheckCircle2 className='size-3' />
-                    {store.type}
+                    {store.type === 'ECOMMERCE'
+                      ? t('ECOMMERCE')
+                      : store.type === 'PHYSICAL'
+                        ? t('PHYSICAL')
+                        : store.type}
                   </span>
                 </div>
 
@@ -76,20 +84,20 @@ export default function StoresPage() {
                   <div className='flex items-center gap-2'>
                     <Globe className='size-3.5 text-slate-400' />
                     <span>
-                      Devise locale : <strong>{store.currency}</strong> (Taux: {store.exchange_rate_to_eur} €)
+                      {t("Devise locale :")} <strong>{store.currency}</strong> ({t('Taux:')} {Number(store.exchange_rate_to_eur).toLocaleString(formattingLocale)} €)
                     </span>
                   </div>
                   {store.surface_m2 > 0 && (
                     <div className='flex items-center gap-2'>
                       <Building className='size-3.5 text-slate-400' />
-                      <span>Surface de vente : {store.surface_m2} m²</span>
+                      <span>{t('Surface de vente :')} {Number(store.surface_m2).toLocaleString(formattingLocale)} m²</span>
                     </div>
                   )}
                 </div>
               </div>
 
               <div className='mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs'>
-                <span className='text-slate-400'>Responsable :</span>
+                <span className='text-slate-400'>{t("Responsable :")}</span>
                 <span className='font-semibold text-[#12304A]'>{store.manager_name}</span>
               </div>
             </div>

@@ -11,8 +11,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import ConnectionsCard from '@/views/pages/user-profile/connections'
 import Profile from '@/views/pages/user-profile/profile'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const UserProfileTabs = () => {
+  const { t } = useLocale()
+
   const [activeView, setActiveView] = useQueryState(
     'view',
     parseAsString.withDefault('profile').withOptions({
@@ -52,7 +55,7 @@ const UserProfileTabs = () => {
         <TabsList className='max-sm:w-full'>
           {tabs.map(tab => (
             <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.name}
+              {t(tab.name)}
             </TabsTrigger>
           ))}
         </TabsList>

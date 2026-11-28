@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import {
   CheckCheckIcon,
@@ -21,6 +23,7 @@ import { db } from '@/fake-db/pages/user-profile'
 
 // Type Imports
 import type { UserProfileInfoIconKey, UserProfileOverviewIconKey } from '@/types/pages/user-profile-types'
+import { useLocale } from '@/contexts/LocaleContext'
 
 type AboutItem = {
   label: string
@@ -70,13 +73,15 @@ const overviewSections = db.overviewSections.map(section => ({
 }))
 
 function AboutSection() {
+  const { t } = useLocale()
+
   return (
     <div className='space-y-6'>
       <Card>
         <CardContent className='space-y-5'>
           {profileSections.map(section => (
             <div className='space-y-2' key={section.title}>
-              <p className='text-muted-foreground text-xs font-medium uppercase'>{section.title}</p>
+              <p className='text-muted-foreground text-xs font-medium uppercase'>{t(section.title)}</p>
               <ul className='space-y-3'>
                 {section.items.map(item => {
                   const Icon = item.icon
@@ -84,7 +89,7 @@ function AboutSection() {
                   return (
                     <li className='flex items-center gap-2' key={item.label}>
                       {Icon ? <Icon className='size-4' /> : null}
-                      <span className='text-sm font-medium'>{item.label}:</span>
+                      <span className='text-sm font-medium'>{t(item.label)}:</span>
                       <span className='text-sm'>{item.value}</span>
                     </li>
                   )
@@ -98,7 +103,7 @@ function AboutSection() {
         <CardContent className='space-y-5'>
           {overviewSections.map(section => (
             <div className='space-y-2' key={section.title}>
-              <p className='text-muted-foreground text-xs font-medium uppercase'>{section.title}</p>
+              <p className='text-muted-foreground text-xs font-medium uppercase'>{t(section.title)}</p>
               <ul className='space-y-3'>
                 {section.items.map(item => {
                   const Icon = item.icon
@@ -106,7 +111,7 @@ function AboutSection() {
                   return (
                     <li className='flex items-center gap-2' key={item.label}>
                       {Icon ? <Icon className='size-4' /> : null}
-                      <span className='text-sm font-medium'>{item.label}:</span>
+                      <span className='text-sm font-medium'>{t(item.label)}:</span>
                       <span className='text-sm'>{item.value}</span>
                     </li>
                   )

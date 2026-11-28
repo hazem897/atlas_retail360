@@ -28,6 +28,7 @@ import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem } fro
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 import { usePagination } from '@/hooks/use-pagination'
+import { useLocale } from '@/contexts/LocaleContext'
 
 export type Item = {
   id: string
@@ -40,14 +41,14 @@ export type Item = {
   paidBy: 'mastercard' | 'visa'
 }
 
-export const columns: ColumnDef<Item>[] = [
+export const createTransactionColumns = (t: (message: string) => string, locale: string): ColumnDef<Item>[] => [
   {
     accessorKey: 'name',
-    header: 'Customer',
+    header: t('Customer'),
     cell: ({ row }) => (
       <div className='flex items-center gap-2'>
         <Avatar className='size-9'>
-          <AvatarImage src={row.original.avatar} alt='Hallie Richards' />
+          <AvatarImage src={row.original.avatar} alt={row.original.name} />
           <AvatarFallback className='text-xs'>{row.original.avatarFallback}</AvatarFallback>
         </Avatar>
         <div className='flex flex-col text-sm'>
@@ -59,11 +60,11 @@ export const columns: ColumnDef<Item>[] = [
   },
   {
     accessorKey: 'amount',
-    header: 'Amount',
+    header: t('Amount'),
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue('amount'))
 
-      const formatted = new Intl.NumberFormat('en-US', {
+      const formatted = new Intl.NumberFormat(locale, {
         style: 'currency',
         currency: 'USD'
       }).format(amount)
@@ -73,34 +74,36 @@ export const columns: ColumnDef<Item>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('Status'),
     cell: ({ row }) => (
       <Badge className='bg-primary/10 text-primary h-auto rounded-sm px-1.5 capitalize'>{row.getValue('status')}</Badge>
     )
   },
   {
     accessorKey: 'paidBy',
-    header: () => <span className='w-fit'>Paid by</span>,
+    header: () => <span className='w-fit'>{t('Paid by')}</span>,
     cell: ({ row }) => (
       <img
         src={
           row.getValue('paidBy') === 'mastercard' ? '/images/datatable/image-1.webp' : '/images/datatable/image-2.webp'
         }
-        alt='Payment platform'
+        alt={t('Payment platform')}
         className='w-10.5'
       />
     )
   },
   {
     id: 'actions',
-    header: () => 'Actions',
-    cell: () => <RowActions />,
+    header: () => t('Actions'),
+    cell: () => <RowActions t={t} />,
     size: 60,
     enableHiding: false
   }
 ]
 
 const TransactionDatatable = ({ data }: { data: Item[] }) => {
+  const { locale, t } = useLocale()
+  const columns = createTransactionColumns(t, locale === 'fr' ? 'fr-FR' : 'en-US')
   const pageSize = 5
 
   const [pagination, setPagination] = useState<PaginationState>({
@@ -159,7 +162,7 @@ const TransactionDatatable = ({ data }: { data: Item[] }) => {
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className='h-24 text-center'>
-                  No results.
+                  {t('No results.')}
                 </TableCell>
               </TableRow>
             )}
@@ -169,9 +172,9 @@ const TransactionDatatable = ({ data }: { data: Item[] }) => {
 
       <div className='flex items-center justify-between gap-3 px-6 py-4 max-sm:flex-col md:max-lg:flex-col'>
         <p className='text-muted-foreground text-sm whitespace-nowrap' aria-live='polite'>
-          Showing{' '}
+          {t('Showing')}{' '}
           <span>
-            {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} to{' '}
+            {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} {t('to')}{' '}
             {Math.min(
               Math.max(
                 table.getState().pagination.pageIndex * table.getState().pagination.pageSize +
@@ -181,7 +184,7 @@ const TransactionDatatable = ({ data }: { data: Item[] }) => {
               table.getRowCount()
             )}
           </span>{' '}
-          of <span>{table.getRowCount().toString()} entries</span>
+          {t('of')} <span>{table.getRowCount().toString()} {t('entries')}</span>
         </p>
 
         <div>
@@ -193,10 +196,10 @@ const TransactionDatatable = ({ data }: { data: Item[] }) => {
                   variant='ghost'
                   onClick={() => table.previousPage()}
                   disabled={!table.getCanPreviousPage()}
-                  aria-label='Go to previous page'
+                  aria-label={t('Go to previous page')}
                 >
                   <ChevronLeftIcon aria-hidden='true' />
-                  Previous
+                  {t('Previous')}
                 </Button>
               </PaginationItem>
 
@@ -235,9 +238,9 @@ const TransactionDatatable = ({ data }: { data: Item[] }) => {
                   variant='ghost'
                   onClick={() => table.nextPage()}
                   disabled={!table.getCanNextPage()}
-                  aria-label='Go to next page'
+                  aria-label={t('Go to next page')}
                 >
-                  Next
+                  {t('Next')}
                   <ChevronRightIcon aria-hidden='true' />
                 </Button>
               </PaginationItem>
@@ -251,22 +254,22 @@ const TransactionDatatable = ({ data }: { data: Item[] }) => {
 
 export default TransactionDatatable
 
-function RowActions() {
+function RowActions({ t }: { t: (message: string) => string }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button size='icon' variant='ghost' aria-label='Edit item' />}>
+      <DropdownMenuTrigger render={<Button size='icon' variant='ghost' aria-label={t('Edit item')} />}>
         <EllipsisVerticalIcon className='size-5' aria-hidden='true' />
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>
         <DropdownMenuGroup>
           <DropdownMenuItem>
-            <span>Edit</span>
+            <span>{t('Edit')}</span>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <span>Duplicate</span>
+            <span>{t('Duplicate')}</span>
           </DropdownMenuItem>
           <DropdownMenuItem variant='destructive'>
-            <span>Delete</span>
+            <span>{t('Delete')}</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

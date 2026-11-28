@@ -6,9 +6,11 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Lock, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react'
 
+import { useLocale } from '@/contexts/LocaleContext'
 import { apiFetch } from '@/lib/api'
 
 export default function ResetPasswordForm() {
+  const { t } = useLocale()
   const router = useRouter()
   const searchParams = useSearchParams()
   const token = searchParams.get('token') || ''
@@ -25,19 +27,19 @@ export default function ResetPasswordForm() {
     setError(null)
 
     if (!token) {
-      setError('Jeton de réinitialisation manquant dans l URL.')
+      setError(t('Jeton de réinitialisation manquant dans l URL.'))
 
       return
     }
 
     if (newPassword !== confirmPassword) {
-      setError('Les deux mots de passe ne correspondent pas.')
+      setError(t('Les deux mots de passe ne correspondent pas.'))
 
       return
     }
 
     if (newPassword.length < 8) {
-      setError('Le mot de passe doit comporter au moins 8 caractères.')
+      setError(t('Le mot de passe doit comporter au moins 8 caractères.'))
 
       return
     }
@@ -54,18 +56,18 @@ export default function ResetPasswordForm() {
       const data = await res.json()
 
       if (!res.ok || !data.success) {
-        setError(data.message || 'Impossible de réinitialiser le mot de passe.')
+        setError(data.message || t('Impossible de réinitialiser le mot de passe.'))
         setLoading(false)
 
         return
       }
 
-      setSuccess('Votre mot de passe a été modifié avec succès. Redirection vers la page de connexion...')
+      setSuccess(t('Votre mot de passe a été modifié avec succès. Redirection vers la page de connexion...'))
       setTimeout(() => {
         router.push('/login')
       }, 2500)
     } catch {
-      setError('Erreur lors de la communication avec le serveur.')
+      setError(t('Erreur lors de la communication avec le serveur.'))
       setLoading(false)
     }
   }
@@ -92,7 +94,7 @@ export default function ResetPasswordForm() {
           htmlFor='newPassword'
           className='block text-xs font-bold tracking-wider uppercase text-slate-300'
         >
-          Nouveau Mot de Passe
+          {t('Nouveau Mot de Passe')}
         </label>
         <div className='relative flex items-center group'>
           <Lock className='pointer-events-none absolute left-3.5 size-5 text-slate-400 group-focus-within:text-[#0D9488] transition-colors duration-200' />
@@ -103,7 +105,7 @@ export default function ResetPasswordForm() {
             minLength={8}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder='••••••••••••'
+            placeholder={t('••••••••••••')}
             className='w-full rounded-xl border border-slate-700/80 bg-slate-900/60 py-3 pr-11 pl-11 text-sm text-white placeholder:text-slate-500 focus:border-[#0D9488] focus:bg-slate-900 focus:ring-4 focus:ring-[#0D9488]/20 focus:outline-none transition-all duration-200 shadow-inner'
           />
           <button
@@ -123,7 +125,7 @@ export default function ResetPasswordForm() {
           htmlFor='confirmPassword'
           className='block text-xs font-bold tracking-wider uppercase text-slate-300'
         >
-          Confirmer le Nouveau Mot de Passe
+          {t('Confirmer le Nouveau Mot de Passe')}
         </label>
         <div className='relative flex items-center group'>
           <Lock className='pointer-events-none absolute left-3.5 size-5 text-slate-400 group-focus-within:text-[#0D9488] transition-colors duration-200' />
@@ -134,7 +136,7 @@ export default function ResetPasswordForm() {
             minLength={8}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder='••••••••••••'
+            placeholder={t('••••••••••••')}
             className='w-full rounded-xl border border-slate-700/80 bg-slate-900/60 py-3 pr-11 pl-11 text-sm text-white placeholder:text-slate-500 focus:border-[#0D9488] focus:bg-slate-900 focus:ring-4 focus:ring-[#0D9488]/20 focus:outline-none transition-all duration-200 shadow-inner'
           />
         </div>
@@ -149,11 +151,11 @@ export default function ResetPasswordForm() {
         {loading ? (
           <>
             <Loader2 className='size-5 animate-spin' />
-            <span>Enregistrement...</span>
+            <span>{t('Enregistrement...')}</span>
           </>
         ) : (
           <>
-            <span>Enregistrer le nouveau mot de passe</span>
+            <span>{t('Enregistrer le nouveau mot de passe')}</span>
             <ArrowRight className='size-4 group-hover:translate-x-1 transition-transform duration-200' />
           </>
         )}
@@ -164,7 +166,7 @@ export default function ResetPasswordForm() {
           href='/login'
           className='text-xs font-bold text-slate-400 hover:text-white transition-colors'
         >
-          Retour à la page de connexion
+          {t('Retour à la page de connexion')}
         </Link>
       </div>
     </form>

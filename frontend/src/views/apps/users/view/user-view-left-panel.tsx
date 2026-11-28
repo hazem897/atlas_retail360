@@ -1,3 +1,5 @@
+'use client'
+
 // Third-party Imports
 import { CheckSquareIcon, LayoutGridIcon } from 'lucide-react'
 
@@ -16,6 +18,7 @@ import { getInitialsFromName } from '@/configs/mailConfig'
 
 // Util Imports
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/contexts/LocaleContext'
 
 const STATUS_DOT_STYLES: Record<UserStatus, string> = {
   Active: 'bg-green-500',
@@ -42,6 +45,8 @@ export interface UserViewLeftPanelProps {
 }
 
 export function UserViewLeftPanel({ user, onEdit }: UserViewLeftPanelProps) {
+  const { t } = useLocale()
+
   const detailRows = [
     { label: 'Username', value: user.username ?? '—' },
     { label: 'Email', value: user.email },
@@ -71,21 +76,21 @@ export function UserViewLeftPanel({ user, onEdit }: UserViewLeftPanelProps) {
           <div className='bg-muted/40 flex flex-col items-center rounded-lg border p-4 text-center'>
             <CheckSquareIcon className='text-primary mb-2 size-5' />
             <span className='text-lg font-semibold'>{formatCompactNumber(user.tasksDone)}</span>
-            <span className='text-muted-foreground text-xs'>Task Done</span>
+            <span className='text-muted-foreground text-xs'>{t('Task Done')}</span>
           </div>
           <div className='bg-muted/40 flex flex-col items-center rounded-lg border p-4 text-center'>
             <LayoutGridIcon className='text-primary mb-2 size-5' />
             <span className='text-lg font-semibold'>{formatCompactNumber(user.projectsDone)}</span>
-            <span className='text-muted-foreground text-xs'>Project Done</span>
+            <span className='text-muted-foreground text-xs'>{t('Project Done')}</span>
           </div>
         </div>
 
         <div className='space-y-3'>
-          <h3 className='text-sm font-semibold'>Details</h3>
+          <h3 className='text-sm font-semibold'>{t('Details')}</h3>
           <Separator />
           {detailRows.map(row => (
             <div key={row.label} className='flex items-center justify-between gap-4 text-sm'>
-              <span className='text-muted-foreground'>{row.label}</span>
+              <span className='text-muted-foreground'>{t(row.label)}</span>
               {'isStatus' in row && row.isStatus ? (
                 <span className='flex items-center gap-2 font-medium'>
                   <span className={cn('size-2 rounded-full', STATUS_DOT_STYLES[user.status])} />
@@ -100,13 +105,13 @@ export function UserViewLeftPanel({ user, onEdit }: UserViewLeftPanelProps) {
 
         <div className='flex gap-2 max-sm:flex-col'>
           <Button className='sm:flex-1' onClick={onEdit}>
-            Edit
+            {t('Edit')}
           </Button>
           <Button
             variant='outline'
             className='text-destructive hover:bg-destructive/10 hover:text-destructive sm:flex-1'
           >
-            Suspend
+            {t('Suspend')}
           </Button>
         </div>
       </CardContent>
