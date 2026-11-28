@@ -7,6 +7,8 @@ import { Key, History, Loader2, MailCheck, Send, Trash2, UserPlus } from 'lucide
 import { useLocale } from '@/contexts/LocaleContext'
 
 import { apiFetch } from '@/lib/api'
+import { ExportDropdown } from '@/components/shared/ExportDropdown'
+import type { ColumnDefinition } from '@/lib/export-utils'
 
 export default function AdminPage() {
   const { t, locale } = useLocale()
@@ -46,6 +48,54 @@ export default function AdminPage() {
         if (data.success) setZones(data.zones)
       })
   }, [])
+
+  const attemptsColumns: ColumnDefinition<any>[] = [
+    {
+      header: t('Date / Heure'),
+      key: 'attempted_at',
+      format: (val) => (val ? new Date(val).toLocaleString(formattingLocale) : ''),
+    },
+    {
+      header: t('Email'),
+      key: 'email',
+    },
+    {
+      header: t('Statut'),
+      key: 'is_successful',
+      format: (val) => (val ? t('Succès') : t('Échec')),
+    },
+    {
+      header: t('Détail'),
+      key: 'failure_reason',
+      format: (val) => val || t('Authentifié'),
+    },
+  ]
+
+  const auditsColumns: ColumnDefinition<any>[] = [
+    {
+      header: t('Date'),
+      key: 'created_at',
+      format: (val) => (val ? new Date(val).toLocaleString(formattingLocale) : ''),
+    },
+    {
+      header: t('Admin'),
+      key: 'admin_name',
+      format: (val) => val || t('Système'),
+    },
+    {
+      header: t('Action'),
+      key: 'action',
+    },
+    {
+      header: t('Entité'),
+      key: 'entity',
+    },
+    {
+      header: t('Adresse IP'),
+      key: 'ip_address',
+      format: (val) => val || '',
+    },
+  ]
 
   const resendCredentials = async (userId: number) => {
     setResendingId(userId)
@@ -344,12 +394,21 @@ export default function AdminPage() {
       <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
         {/* Tentatives de connexion */}
         <div className='rounded-xl border border-slate-200 bg-white p-6 shadow-sm'>
-          <div className='mb-4 flex items-center justify-between'>
+          <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
             <div className='flex items-center gap-2'>
               <Key className='size-5 text-[#0D9488]' />
               <h3 className='text-base font-bold text-[#111827]'>{t("Journal des Connexions")}</h3>
             </div>
-            <span className='text-xs text-slate-500'>{t("Temps réel")}</span>
+            <div className='flex items-center gap-3'>
+              <span className='text-xs text-slate-500 hidden sm:inline'>{t("Temps réel")}</span>
+              <ExportDropdown
+                data={attempts}
+                columns={attemptsColumns}
+                filename='journal_des_connexions'
+                title={t('Journal des Connexions')}
+                label={t('Télécharger')}
+              />
+            </div>
           </div>
 
           <div className='overflow-x-auto'>
@@ -390,12 +449,21 @@ export default function AdminPage() {
 
         {/* Audit Logs */}
         <div className='rounded-xl border border-slate-200 bg-white p-6 shadow-sm'>
-          <div className='mb-4 flex items-center justify-between'>
+          <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
             <div className='flex items-center gap-2'>
               <History className='size-5 text-[#F59E0B]' />
               <h3 className='text-base font-bold text-[#111827]'>{t("Audit Logs & Événements")}</h3>
             </div>
-            <span className='text-xs text-slate-500'>{t("Traçabilité")}</span>
+            <div className='flex items-center gap-3'>
+              <span className='text-xs text-slate-500 hidden sm:inline'>{t("Traçabilité")}</span>
+              <ExportDropdown
+                data={audits}
+                columns={auditsColumns}
+                filename='audit_logs_evenements'
+                title={t('Audit Logs & Événements')}
+                label={t('Télécharger')}
+              />
+            </div>
           </div>
 
           <div className='overflow-x-auto'>
