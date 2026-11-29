@@ -16,10 +16,17 @@ export default function LoginForm() {
   const [isVisible, setIsVisible] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('error') === 'backend-unavailable') {
+    const params = new URLSearchParams(window.location.search)
+
+    if (params.get('error') === 'backend-unavailable') {
       setError(t('Le backend ou PostgreSQL est momentanément indisponible. Réessayez dans quelques instants.'))
+    }
+
+    if (params.get('reset') === 'success') {
+      setSuccessMessage(t('Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter.'))
     }
   }, [t])
 
@@ -59,6 +66,13 @@ export default function LoginForm() {
         <div className='flex items-center gap-3 rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-sm font-medium text-rose-400 animate-in fade-in duration-300'>
           <AlertCircle className='size-5 shrink-0 text-rose-400' />
           <span>{error}</span>
+        </div>
+      )}
+
+      {successMessage && !error && (
+        <div className='flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm font-medium text-emerald-300 animate-in fade-in duration-300'>
+          <AlertCircle className='size-5 shrink-0 text-emerald-400 rotate-180' />
+          <span>{successMessage}</span>
         </div>
       )}
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" fill="none">
+  <rect width="900" height="1000" fill="#f3f3f3"/>
+  <circle cx="450" cy="440" r="152" fill="#fff" stroke="#e5e5e5" stroke-width="8"/>
+  <path d="M450 310c-72 0-130 58-130 130s58 130 130 130 130-58 130-130-58-130-130-130Z" stroke="#ED1C24" stroke-width="12"/>
+  <path d="m450 310 43 63-24 72h-76l-24-72 43-63Zm-130 130 82-67m-58 131 73-29m106 29-73-29m106-35-82-67m-41 134v-62" stroke="#ED1C24" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
+  <text x="450" y="730" fill="#525252" font-family="Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">ATLAS SPORT</text>
+  <text x="450" y="778" fill="#737373" font-family="Arial, sans-serif" font-size="20" text-anchor="middle">Visuel temporairement indisponible</text>
+</svg>

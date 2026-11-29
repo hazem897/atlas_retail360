@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+
 import Link from 'next/link'
 import Image from 'next/image'
 import {
@@ -24,6 +26,50 @@ export default function HomePage() {
   const { t, locale } = useLocale()
   const isArabic = locale === 'ar'
   const DirectionalArrow = isArabic ? ArrowLeft : ArrowRight
+  const brandName = t('ATLAS RETAIL 360')
+  const [typedBrandName, setTypedBrandName] = useState('')
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTypedBrandName(brandName)
+
+      return
+    }
+
+    let characterCount = 0
+    let isDeleting = false
+    let timeoutId: number
+
+    const animateText = () => {
+      if (!isDeleting) {
+        characterCount += 1
+        setTypedBrandName(brandName.slice(0, characterCount))
+
+        if (characterCount === brandName.length) {
+          isDeleting = true
+          timeoutId = window.setTimeout(animateText, 1600)
+        } else {
+          timeoutId = window.setTimeout(animateText, 55)
+        }
+
+        return
+      }
+
+      characterCount -= 1
+      setTypedBrandName(brandName.slice(0, characterCount))
+
+      if (characterCount === 0) {
+        isDeleting = false
+        timeoutId = window.setTimeout(animateText, 120)
+      } else {
+        timeoutId = window.setTimeout(animateText, 32)
+      }
+    }
+
+    timeoutId = window.setTimeout(animateText, 250)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [brandName])
 
   return (
     <div className='relative min-h-full space-y-10 pb-16'>
@@ -49,8 +95,22 @@ export default function HomePage() {
             <span>{t("ATLAS RETAIL 360 · PLATEFORME DÉCISIONNELLE")}</span>
           </div>
 
-          <h1 className='text-3xl md:text-5xl font-black tracking-tight leading-tight text-[#1E3F28]'>
-            {t("Bienvenue chez")}             <span className='text-[#2D5A3C]'>{t('ATLAS RETAIL 360')}</span>
+          <h1
+            aria-label={`${t('Bienvenue chez')} ${brandName}`}
+            className='text-2xl font-black tracking-tight leading-tight text-[#1E3F28] sm:text-3xl md:text-5xl'
+          >
+            {t('Bienvenue chez')}{' '}
+            <span dir='ltr' className='inline-grid align-baseline'>
+              <span aria-hidden='true' className='invisible col-start-1 row-start-1 whitespace-nowrap'>
+                {brandName}
+              </span>
+              <span
+                aria-hidden='true'
+                className='home-hero-typewriter col-start-1 row-start-1 justify-self-start whitespace-nowrap text-[#2D5A3C]'
+              >
+                {typedBrandName}
+              </span>
+            </span>
           </h1>
 
           <p className='text-lg md:text-2xl font-bold text-[#2D5A3C] leading-relaxed'>

@@ -287,6 +287,17 @@ input[type='number']::-webkit-outer-spin-button {
   animation: app-route-enter 280ms ease-out both;
 }
 
+.home-hero-typewriter {
+  border-right: 3px solid #2d5a3c;
+  animation: home-hero-caret 800ms steps(2, end) infinite;
+}
+
+@keyframes home-hero-caret {
+  to {
+    border-color: transparent;
+  }
+}
+
 @keyframes app-route-enter {
   from {
     opacity: 0;
@@ -299,8 +310,13 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-route-enter {
+  .app-route-enter,
+  .home-hero-typewriter {
     animation: none;
+  }
+
+  .home-hero-typewriter {
+    border-color: transparent;
   }
 }
 

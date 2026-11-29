@@ -1,3 +1,6 @@
+import { jsPDF } from 'jspdf'
+import autoTable from 'jspdf-autotable'
+
 export type ExportFormat = 'csv' | 'txt' | 'json' | 'xls' | 'pdf'
 
 export interface ColumnDefinition<T> {
@@ -13,10 +16,14 @@ function triggerDownload(content: BlobPart, filename: string, mimeType: string) 
 
   link.href = url
   link.setAttribute('download', filename)
+  link.style.display = 'none'
   document.body.appendChild(link)
   link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
+
+  setTimeout(() => {
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }, 200)
 }
 
 export function exportData<T extends Record<string, any>>(
@@ -34,7 +41,7 @@ export function exportData<T extends Record<string, any>>(
 
   const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
 
-  // 1. JSON
+  // 1. JSON (Téléchargement direct du fichier .json)
   if (format === 'json') {
     const formattedData = data.map((row) => {
       const obj: Record<string, any> = {}
@@ -55,9 +62,9 @@ export function exportData<T extends Record<string, any>>(
     return
   }
 
-  // 2. CSV
+  // 2. CSV (Téléchargement direct du fichier .csv avec encodage UTF-8)
   if (format === 'csv') {
-    const headers = columns.map((c) => `"${c.header.replace(/"/g, '""')}"`).join(',')
+    const headers = columns.map((c) => `"${c.header.replace(/"/g, '""')}"`).join(';')
 
     const rows = data.map((row) =>
       columns
@@ -67,7 +74,7 @@ export function exportData<T extends Record<string, any>>(
 
           return `"${stringVal}"`
         })
-        .join(',')
+        .join(';')
     )
 
     const csvContent = '\uFEFF' + [headers, ...rows].join('\r\n')
@@ -77,10 +84,10 @@ export function exportData<T extends Record<string, any>>(
     return
   }
 
-  // 3. TXT (format tabulaire aligné)
+  // 3. TXT (Téléchargement direct du fichier .txt structuré)
   if (format === 'txt') {
-    const divider = '='.repeat(80)
-    const headerLine = columns.map((c) => c.header.toUpperCase()).join(' | ')
+    const divider = '='.repeat(85)
+    const headerLine = columns.map((c) => c.header.toUpperCase()).join('  |  ')
 
     const rows = data.map((row) =>
       columns
@@ -89,19 +96,21 @@ export function exportData<T extends Record<string, any>>(
 
           return String(val)
         })
-        .join(' | ')
+        .join('  |  ')
     )
 
-    const txtContent = `${title.toUpperCase()}\r\nDate d'exportation : ${new Date().toLocaleString()}\r\nTotal enregistrements : ${data.length}\r\n${divider}\r\n${headerLine}\r\n${divider}\r\n${rows.join('\r\n')}\r\n${divider}\r\nAtlas Retail 360`
+    const txtContent = `${title.toUpperCase()}\r\nExporté le : ${new Date().toLocaleString()}\r\nTotal enregistrements : ${data.length}\r\n${divider}\r\n${headerLine}\r\n${divider}\r\n${rows.join('\r\n')}\r\n${divider}\r\nAtlas Retail 360`
 
     triggerDownload(txtContent, `${baseFilename}_${timestamp}.txt`, 'text/plain;charset=utf-8')
 
     return
   }
 
-  // 4. XLS (Tableau HTML compatible Excel natif avec encodage UTF-8)
+  // 4. XLS (Téléchargement direct du fichier .xls lisible nativement par Excel)
   if (format === 'xls') {
-    const tableHeaders = columns.map((c) => `<th style="background-color:#12304A;color:#FFFFFF;padding:8px;border:1px solid #CBD5E1;">${c.header}</th>`).join('')
+    const tableHeaders = columns
+      .map((c) => `<th style="background-color:#12304A;color:#FFFFFF;padding:8px 12px;border:1px solid #CBD5E1;">${c.header}</th>`)
+      .join('')
 
     const tableRows = data
       .map(
@@ -111,7 +120,7 @@ export function exportData<T extends Record<string, any>>(
             .map((col) => {
               const val = col.format ? col.format(row[col.key], row) : (row[col.key] ?? '')
 
-              return `<td style="padding:6px;border:1px solid #CBD5E1;">${String(val)}</td>`
+              return `<td style="padding:6px 10px;border:1px solid #CBD5E1;">${String(val)}</td>`
             })
             .join('') +
           '</tr>'
@@ -140,73 +149,84 @@ export function exportData<T extends Record<string, any>>(
     return
   }
 
-  // 5. PDF (Impression / Sauvegarde PDF avec mise en page stylisée propre)
+  // 5. PDF (Génération et téléchargement DIRECT du fichier .pdf sans pop-up)
   if (format === 'pdf') {
-    const printWindow = window.open('', '_blank')
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
 
-    if (!printWindow) {
-      alert('Veuillez autoriser les fenêtres pop-up pour générer le PDF.')
+    // En-tête Atlas Retail 360
+    doc.setFillColor(18, 48, 74) // #12304A
+    doc.rect(0, 0, 210, 24, 'F')
 
-      return
-    }
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(14)
+    doc.setTextColor(255, 255, 255)
+    doc.text('Atlas Retail 360', 14, 13)
 
-    const tableHeaders = columns.map((c) => `<th style="padding:10px 12px;background:#12304a;color:#ffffff;text-align:left;font-size:12px;border:1px solid #e2e8f0;">${c.header}</th>`).join('')
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(8)
+    doc.setTextColor(45, 212, 191) // Teal
+    doc.text('SPORT. PLUS LOIN ENSEMBLE.', 14, 18)
 
-    const tableRows = data
-      .map(
-        (row, idx) =>
-          `<tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">` +
-          columns
-            .map((col) => {
-              const val = col.format ? col.format(row[col.key], row) : (row[col.key] ?? '')
+    doc.setFontSize(8)
+    doc.setTextColor(203, 213, 225)
+    doc.text(`Document exporté le ${new Date().toLocaleString()}`, 210 - 14, 15, { align: 'right' })
 
-              return `<td style="padding:8px 12px;font-size:11px;border:1px solid #e2e8f0;color:#1e293b;">${String(val)}</td>`
-            })
-            .join('') +
-          '</tr>'
-      )
-      .join('')
+    // Titre du document
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(14)
+    doc.setTextColor(18, 48, 74)
+    doc.text(title, 14, 34)
 
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>${title} - Atlas Retail 360</title>
-          <style>
-            @page { size: auto; margin: 15mm; }
-            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 20px; color: #0f172a; }
-            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0d9488; padding-bottom: 12px; margin-bottom: 20px; }
-            .brand { font-size: 20px; font-weight: 800; color: #12304a; }
-            .meta { font-size: 11px; color: #64748b; text-align: right; }
-            h1 { font-size: 16px; margin: 0 0 16px; color: #12304a; font-weight: 700; }
-            table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-            .footer { margin-top: 24px; font-size: 10px; color: #94a3b8; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 12px; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <div class="brand">Atlas Retail <span style="color:#0d9488;">360</span></div>
-            <div class="meta">
-              Document généré le : ${new Date().toLocaleString()}<br />
-              Total enregistrements : ${data.length}
-            </div>
-          </div>
-          <h1>${title}</h1>
-          <table>
-            <thead><tr>${tableHeaders}</tr></thead>
-            <tbody>${tableRows}</tbody>
-          </table>
-          <div class="footer">
-            Atlas Retail 360 &bull; Plateforme Sécurisée &bull; Export Officiel
-          </div>
-          <script>
-            window.onload = function() {
-              window.print();
-            };
-          </script>
-        </body>
-      </html>
-    `)
-    printWindow.document.close()
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(9)
+    doc.setTextColor(100, 116, 139)
+    doc.text(`Total des enregistrements : ${data.length}`, 14, 40)
+
+    // Tableau des données
+    const tableHead = [columns.map((c) => c.header)]
+
+    const tableBody = data.map((row) =>
+      columns.map((col) => {
+        const val = col.format ? col.format(row[col.key], row) : (row[col.key] ?? '')
+
+        return String(val)
+      })
+    )
+
+    autoTable(doc, {
+      startY: 44,
+      head: tableHead,
+      body: tableBody,
+      theme: 'grid',
+      headStyles: {
+        fillColor: [18, 48, 74],
+        textColor: [255, 255, 255],
+        fontSize: 8,
+        fontStyle: 'bold',
+        halign: 'left',
+      },
+      bodyStyles: {
+        fontSize: 8,
+        textColor: [30, 41, 59],
+        cellPadding: 2.5,
+      },
+      alternateRowStyles: {
+        fillColor: [248, 250, 252],
+      },
+      margin: { left: 14, right: 14, bottom: 20 },
+      didDrawPage: (hookData) => {
+        // Pied de page sur chaque page
+        const pageCount = doc.internal.pages.length - 1
+        const currentPage = hookData.pageNumber
+
+        doc.setFontSize(8)
+        doc.setTextColor(148, 163, 184)
+        doc.text('Atlas Retail 360 - Document d\'audit et sécurité confidentiel', 14, 290)
+        doc.text(`Page ${currentPage} sur ${pageCount}`, 210 - 14, 290, { align: 'right' })
+      },
+    })
+
+    // Téléchargement automatique direct du fichier .pdf
+    doc.save(`${baseFilename}_${timestamp}.pdf`)
   }
 }

@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { open, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -120,72 +121,116 @@ export function parseStringList(value: unknown, label: string, maximum: number):
 }
 
 export function runWorker<T>(argumentsList: string[]): Promise<T> {
-  const executable = process.env.DATA_QUALITY_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+  const configuredExecutable = process.env.DATA_QUALITY_PYTHON?.trim()
+  const executableCandidates = configuredExecutable
+    ? [configuredExecutable]
+    : process.platform === 'win32'
+      ? [
+          path.resolve(backendRoot, '.venv', 'Scripts', 'python.exe'),
+          path.resolve(backendRoot, 'venv', 'Scripts', 'python.exe'),
+          'python',
+          'python3',
+        ]
+      : [
+          path.resolve(backendRoot, '.venv', 'bin', 'python'),
+          path.resolve(backendRoot, 'venv', 'bin', 'python'),
+          'python3',
+          'python',
+        ]
+  const candidates = [...new Set(executableCandidates)].filter(
+    (candidate) => !candidate.includes(path.sep) || existsSync(candidate)
+  )
+  if (candidates.length === 0) {
+    return Promise.reject(new Error('Le service Python est indisponible: aucun exécutable Python trouvé.'))
+  }
   return new Promise<T>((resolve, reject) => {
-    const child = spawn(executable, [workerPath, ...argumentsList], {
-      cwd: backendRoot,
-      windowsHide: true,
-      shell: false,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
     let output = ''
     let errorOutput = ''
     let settled = false
+    let candidateIndex = 0
+    let child: ReturnType<typeof spawn>
     const timeout = setTimeout(() => {
-      child.kill()
       if (!settled) {
         settled = true
+        child?.kill()
         reject(new Error('Le traitement du fichier a dépassé le délai autorisé.'))
       }
     }, workerTimeoutMs)
 
-    child.stdout.setEncoding('utf8')
-    child.stderr.setEncoding('utf8')
-    child.stdout.on('data', (chunk: string) => {
-      output += chunk
-      if (output.length > maxWorkerOutput) {
+    const spawnCandidate = () => {
+      const executable = candidates[candidateIndex]
+      child = spawn(executable, [workerPath, ...argumentsList], {
+        cwd: backendRoot,
+        windowsHide: true,
+        shell: false,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
+      const stdout = child.stdout
+      const stderr = child.stderr
+      if (!stdout || !stderr) {
+        clearTimeout(timeout)
         child.kill()
+        settled = true
+        reject(new Error('Le worker Python n’a pas pu ouvrir ses flux de communication.'))
+        return
+      }
+      stdout.setEncoding('utf8')
+      stderr.setEncoding('utf8')
+      stdout.on('data', (chunk: string) => {
+        output += chunk
+        if (output.length > maxWorkerOutput) {
+          child.kill()
+          if (!settled) {
+            settled = true
+            reject(new Error('Le résultat dépasse la limite autorisée.'))
+          }
+        }
+      })
+      stderr.on('data', (chunk: string) => {
+        if (errorOutput.length < 8_000) errorOutput += chunk.slice(0, 8_000 - errorOutput.length)
+      })
+      child.on('error', (error) => {
+        candidateIndex += 1
+        if (!settled && candidateIndex < candidates.length) {
+          output = ''
+          errorOutput = ''
+          spawnCandidate()
+          return
+        }
+        clearTimeout(timeout)
         if (!settled) {
           settled = true
-          reject(new Error('Le résultat dépasse la limite autorisée.'))
+          reject(new Error(`Le service Python est indisponible: ${error.message}`))
         }
-      }
-    })
-    child.stderr.on('data', (chunk: string) => {
-      if (errorOutput.length < 8_000) errorOutput += chunk.slice(0, 8_000 - errorOutput.length)
-    })
-    child.on('error', (error) => {
-      clearTimeout(timeout)
-      if (!settled) {
+      })
+      child.on('close', (code) => {
+        clearTimeout(timeout)
+        if (settled) return
         settled = true
-        reject(new Error(`Le service Python est indisponible: ${error.message}`))
-      }
-    })
-    child.on('close', (code) => {
-      clearTimeout(timeout)
-      if (settled) return
-      settled = true
 
-      let result: unknown
-      try {
-        result = JSON.parse(output)
-      } catch {
-        reject(new Error(`Le worker Python a renvoyé une réponse invalide. ${errorOutput.slice(0, 300)}`))
-        return
-      }
+        let result: unknown
+        try {
+          result = JSON.parse(output)
+        } catch {
+          reject(new Error(`Le worker Python a renvoyé une réponse invalide. ${errorOutput.slice(0, 300)}`))
+          return
+        }
 
-      if (code !== 0) {
-        const message =
-          typeof result === 'object' &&
-          result !== null &&
-          'error' in result &&
-          typeof result.error === 'string'
-            ? result.error
-            : 'Le traitement Pandas a échoué.'
-        reject(code === 2 ? new DataQualityError(message) : new Error(message))
-        return
-      }
-      resolve(result as T)
-    })
+        if (code !== 0) {
+          const message =
+            typeof result === 'object' &&
+            result !== null &&
+            'error' in result &&
+            typeof result.error === 'string'
+              ? result.error
+              : 'Le traitement Pandas a échoué.'
+          reject(code === 2 ? new DataQualityError(message) : new Error(message))
+          return
+        }
+        resolve(result as T)
+      })
+    }
+
+    spawnCandidate()
   })
 }

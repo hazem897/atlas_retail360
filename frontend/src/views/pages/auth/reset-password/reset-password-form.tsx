@@ -63,9 +63,7 @@ export default function ResetPasswordForm() {
       }
 
       setSuccess(t('Votre mot de passe a été modifié avec succès. Redirection vers la page de connexion...'))
-      setTimeout(() => {
-        router.push('/login')
-      }, 2500)
+      router.push('/login?reset=success')
     } catch {
       setError(t('Erreur lors de la communication avec le serveur.'))
       setLoading(false)

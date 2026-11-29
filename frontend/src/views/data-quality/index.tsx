@@ -330,9 +330,20 @@ export default function DataQualityPage() {
       </header>
 
       {error && (
-        <div role='alert' className='flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800'>
-          <AlertCircle className='mt-0.5 size-5 shrink-0' />
-          <span>{error}</span>
+        <div role='alert' className='flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center'>
+          <AlertCircle className='mt-0.5 size-5 shrink-0 sm:mt-0' />
+          <span className='flex-1'>{error}</span>
+          {file && (
+            <button
+              type='button'
+              onClick={() => void runAnalysis(file.id, keyColumns, outlierMethod)}
+              disabled={analyzing}
+              className='inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-bold text-red-800 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto'
+            >
+              {analyzing ? <LoaderCircle className='size-4 animate-spin' /> : <FileCheck2 className='size-4' />}
+              {t('Retry analysis')}
+            </button>
+          )}
         </div>
       )}
       {status && (

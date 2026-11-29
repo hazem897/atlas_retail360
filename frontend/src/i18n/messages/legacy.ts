@@ -339,6 +339,7 @@ export const legacyMessages: Record<'fr' | 'en', Record<string, string>> = {
     'Analysis completed using the uploaded file. The original has not been changed and no rows were imported into the business database.':
       'Analyse du fichier importé terminée. Le fichier d’origine n’a pas été modifié et aucune ligne n’a été importée dans la base métier.',
     'The analysis failed. Please try again.': 'Échec de l’analyse. Veuillez réessayer.',
+    'Retry analysis': 'Réessayer l’analyse',
     'Choose a CSV, XLSX, or XLS file.': 'Choisissez un fichier CSV, XLSX ou XLS.',
     'The file is larger than the 50 MB upload limit.': 'Le fichier dépasse la limite de 50 Mo.',
     'The file could not be uploaded.': 'Impossible d’importer le fichier.',

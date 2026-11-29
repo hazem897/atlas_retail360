@@ -82,6 +82,11 @@ export const navItems: NavItem[] = [
         href: '/products',
       },
       {
+        icon: 'ShoppingBag',
+        label: 'Notre Produit',
+        href: '/notre-produit',
+      },
+      {
         icon: 'Users',
         label: 'Clients & Segments',
         href: '/products',

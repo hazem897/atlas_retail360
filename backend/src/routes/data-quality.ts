@@ -78,7 +78,22 @@ function sendDataQualityError(response: import('express').Response, error: unkno
     return response.status(422).json({ success: false, message: error.message })
   }
   console.error(message, error)
-  return response.status(500).json({ success: false, message: 'Le traitement a échoué. Vérifiez le fichier et la configuration Pandas.' })
+  const workerMessage = error instanceof Error ? error.message : ''
+  if (
+    workerMessage.startsWith('Le service Python') ||
+    workerMessage.startsWith('Le worker Python') ||
+    workerMessage.startsWith('Le traitement du fichier') ||
+    workerMessage.startsWith('Le résultat dépasse')
+  ) {
+    return response.status(503).json({
+      success: false,
+      message: `${workerMessage} Installez les dépendances avec requirements.txt ou configurez DATA_QUALITY_PYTHON.`,
+    })
+  }
+  return response.status(500).json({
+    success: false,
+    message: 'Le traitement du fichier a échoué. Réessayez ou choisissez un autre fichier CSV, XLSX ou XLS.',
+  })
 }
 
 router.post('/files', parseUpload, async (request: Request, response) => {
