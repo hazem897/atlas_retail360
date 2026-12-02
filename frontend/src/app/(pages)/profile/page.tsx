@@ -356,28 +356,41 @@ export default function ProfilePage() {
       />
 
       {/* HEADER PAGE */}
-      <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
-        <div>
-          <h1 className='text-2xl md:text-3xl font-extrabold tracking-tight text-[#12304A]'>
-            {t('Profil Administrateur & Sécurité')}
-          </h1>
-          <p className='text-sm text-slate-500'>
-            {t("Pilotage des identités, authentification 2FA, sessions et conformité d'accès.")}
-          </p>
+      <header className='relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F263B] via-[#12304A] to-[#0D9488] p-6 text-white shadow-xl sm:p-8'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-15'
+          style={{
+            backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)',
+            backgroundSize: '22px 22px',
+          }}
+        />
+        <div className='relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+          <div>
+            <div className='inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold text-teal-100 backdrop-blur-sm'>
+              <ShieldCheck className='size-3.5 text-[#2DD4BF]' />
+              <span>{t('2FA OTP Gmail Actif')}</span>
+            </div>
+            <h1 className='mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl'>
+              {t('Profil Administrateur & Sécurité')}
+            </h1>
+            <p className='mt-1.5 text-sm text-slate-200/95'>
+              {t("Pilotage des identités, authentification 2FA, sessions et conformité d'accès.")}
+            </p>
+          </div>
+          <div className='flex items-center gap-2.5'>
+            <span className='rounded-xl border border-white/20 bg-white/15 px-4 py-2 text-xs font-extrabold tracking-wider text-white backdrop-blur-sm'>
+              {admin?.role || 'SUPER_ADMIN'}
+            </span>
+          </div>
         </div>
-        <div className='flex items-center gap-2.5'>
-          <span className='inline-flex items-center gap-1.5 rounded-full bg-[#0D9488]/10 border border-[#0D9488]/30 px-3.5 py-1 text-xs font-bold text-[#0D9488] shadow-sm'>
-            <ShieldCheck className='size-3.5' />
-            <span>{t("2FA OTP Gmail Actif")}</span>
-          </span>
-          <span className='rounded-full bg-[#12304A] px-3.5 py-1 text-xs font-bold text-white shadow-sm'>
-            {admin?.role || 'SUPER_ADMIN'}
-          </span>
-        </div>
-      </div>
+        <div className='pointer-events-none absolute -right-12 -bottom-20 size-56 rounded-full bg-[#2DD4BF]/20 blur-3xl' />
+      </header>
 
-      {/* BANNER PROFIL RAPIDE (DESIGN REFAIT SANS ESPACES VIDES) */}
-      <div className='relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm'>
+      {/* BANNER PROFIL RAPIDE */}
+      <div className='relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm'>
+        <div className='h-3 w-full bg-gradient-to-r from-[#12304A] via-[#0D9488] to-[#2DD4BF]' />
+        <div className='p-6 md:p-8'>
         <div className='flex flex-col sm:flex-row items-center sm:items-start gap-6'>
           {/* Avatar avec cercle élégant & bouton d'édition */}
           <div className='relative shrink-0 group'>
@@ -493,6 +506,7 @@ export default function ProfilePage() {
             )
           })}
         </div>
+        </div>
       </div>
 
       {/* CONTENU DE L'ONGLET 1: INFORMATIONS GÉNÉRALES */}
@@ -541,7 +555,7 @@ export default function ProfilePage() {
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     required
-                    placeholder={t("Ex: Hazem")}
+                    placeholder='Hazem'
                     className='w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-900 focus:border-[#0D9488] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0D9488]/10 transition-all'
                   />
                 </div>
@@ -555,7 +569,7 @@ export default function ProfilePage() {
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     required
-                    placeholder={t("Ex: KHALED")}
+                    placeholder='Khaled'
                     className='w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-900 focus:border-[#0D9488] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0D9488]/10 transition-all'
                   />
                 </div>

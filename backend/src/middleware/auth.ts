@@ -12,8 +12,8 @@ const SESSION_COOKIE_OPTIONS = {
 }
 
 const idleTimeoutMinutes = (() => {
-  const configured = Number.parseInt(process.env.IDLE_SESSION_TIMEOUT_MINUTES || '15', 10)
-  return Number.isFinite(configured) && configured > 0 ? configured : 15
+  const configured = Number.parseInt(process.env.IDLE_SESSION_TIMEOUT_MINUTES || '60', 10)
+  return Number.isFinite(configured) && configured > 0 ? configured : 60
 })()
 
 function readCookie(request: Request, name: string): string | null {

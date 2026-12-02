@@ -25,6 +25,10 @@ export default function LoginForm() {
       setError(t('Le backend ou PostgreSQL est momentanément indisponible. Réessayez dans quelques instants.'))
     }
 
+    if (params.get('expired') === '1') {
+      setError(t('Votre session a expiré pour inactivité. Veuillez vous reconnecter.'))
+    }
+
     if (params.get('reset') === 'success') {
       setSuccessMessage(t('Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter.'))
     }

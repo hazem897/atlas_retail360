@@ -73,31 +73,46 @@ export default function HomePage() {
 
   return (
     <div className='relative min-h-full space-y-10 pb-16'>
-      {/* 1. HERO BANNER - Thème Clair & Vert pastel de l'entreprise (non noir) */}
-      <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#EBF5EE] via-[#E2F0E7] to-[#D5EADB] p-8 md:p-12 text-[#12304A] shadow-xl border border-[#2D5A3C]/15 ${isArabic ? 'lg:flex lg:items-center lg:gap-10' : ''}`}>
-        {/* Lueur d'ambiance claire */}
-        <div className='absolute -right-20 -top-20 size-96 rounded-full bg-[#3D704D]/10 blur-3xl pointer-events-none' />
-        <div className='absolute -left-20 -bottom-20 size-80 rounded-full bg-[#E5A93C]/10 blur-3xl pointer-events-none' />
+      {/* 1. HERO BANNER - Charte graphique Atlas Retail 360 (#12304A & #0D9488) */}
+      <div
+        className={`relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F263B] via-[#12304A] to-[#0D9488] p-8 text-white shadow-xl md:p-12 ${
+          isArabic ? 'lg:flex lg:items-center lg:gap-10' : ''
+        }`}
+      >
+        {/* Motif géométrique subtil */}
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-15'
+          style={{
+            backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)',
+            backgroundSize: '24px 24px',
+          }}
+        />
+
+        {/* Lueurs d'ambiance */}
+        <div className='pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[#2DD4BF]/20 blur-3xl' />
+        <div className='pointer-events-none absolute -bottom-24 -left-24 size-80 rounded-full bg-[#F59E0B]/15 blur-3xl' />
 
         {/* Pattern filigrane très doux */}
-        <div 
-          className='pointer-events-none absolute inset-0 opacity-[0.04]'
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-[0.03]'
           style={{
             backgroundImage: "url('/images/atlas-logo.png')",
             backgroundRepeat: 'repeat',
-            backgroundSize: '160px 160px'
+            backgroundSize: '160px 160px',
           }}
         />
 
         <div className={`relative z-10 max-w-3xl space-y-6 ${isArabic ? 'lg:max-w-none lg:flex-1' : ''}`}>
-          <div className='inline-flex items-center gap-2 rounded-full border border-[#2D5A3C]/30 bg-white/80 px-4 py-1.5 text-xs font-bold tracking-wider uppercase text-[#2D5A3C] shadow-sm backdrop-blur-sm'>
-            <Sparkles className='size-3.5 text-[#E5A93C]' />
-            <span>{t("ATLAS RETAIL 360 · PLATEFORME DÉCISIONNELLE")}</span>
+          <div className='inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-wider text-teal-100 uppercase shadow-sm backdrop-blur-md'>
+            <Sparkles className='size-3.5 text-[#F59E0B]' />
+            <span>{t('ATLAS RETAIL 360 · PLATEFORME DÉCISIONNELLE')}</span>
           </div>
 
           <h1
             aria-label={`${t('Bienvenue chez')} ${brandName}`}
-            className='text-2xl font-black tracking-tight leading-tight text-[#1E3F28] sm:text-3xl md:text-5xl'
+            className='text-2xl leading-tight font-black tracking-tight text-white sm:text-3xl md:text-5xl'
           >
             {t('Bienvenue chez')}{' '}
             <span dir='ltr' className='inline-grid align-baseline'>
@@ -106,43 +121,49 @@ export default function HomePage() {
               </span>
               <span
                 aria-hidden='true'
-                className='home-hero-typewriter col-start-1 row-start-1 justify-self-start whitespace-nowrap text-[#2D5A3C]'
+                className='home-hero-typewriter col-start-1 row-start-1 justify-self-start whitespace-nowrap text-[#2DD4BF]'
               >
                 {typedBrandName}
               </span>
             </span>
           </h1>
 
-          <p className='text-lg md:text-2xl font-bold text-[#2D5A3C] leading-relaxed'>
-            {t("Transformez vos données en décisions stratégiques.")}
+          <p className='text-lg leading-relaxed font-bold text-teal-100 md:text-2xl'>
+            {t('Transformez vos données en décisions stratégiques.')}
           </p>
 
-          <p className='text-sm md:text-base text-slate-700 leading-relaxed max-w-2xl font-medium'>
-            {t("Une plateforme centralisée pour piloter les ventes, les stocks, les clients et la performance commerciale de notre entreprise.")}
+          <p className='max-w-2xl text-sm leading-relaxed font-medium text-slate-200/90 md:text-base'>
+            {t(
+              'Une plateforme centralisée pour piloter les ventes, les stocks, les clients et la performance commerciale de notre entreprise.'
+            )}
           </p>
 
           <div className='flex flex-wrap items-center gap-4 pt-2'>
             <Link
               href='/dashboard'
-              className='inline-flex items-center gap-2 rounded-xl bg-[#2D5A3C] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#2D5A3C]/25 hover:bg-[#23472F] hover:scale-[1.02] active:scale-[0.98] transition-all'
+              className='inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#0D9488]/30 transition-all hover:scale-[1.02] hover:bg-[#14b8a6] active:scale-[0.98]'
             >
-              <span>{t("Découvrir les dashboards")}</span>
+              <span>{t('Découvrir les dashboards')}</span>
               <DirectionalArrow className='size-4' />
             </Link>
 
             <Link
               href='/stores'
-              className='inline-flex items-center gap-2 rounded-xl border-2 border-[#2D5A3C]/30 bg-white/90 px-6 py-3.5 text-sm font-bold text-[#2D5A3C] shadow-sm hover:bg-white hover:border-[#2D5A3C] transition-all'
+              className='inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-bold text-white shadow-sm backdrop-blur-md transition-all hover:border-white/40 hover:bg-white/20'
             >
               <span>{t("Découvrir l'entreprise")}</span>
-              <Store className='size-4 text-[#2D5A3C]' />
+              <Store className='size-4 text-[#2DD4BF]' />
             </Link>
           </div>
         </div>
 
         {/* Badge Logo officiel à droite */}
-        <div className={`absolute right-8 bottom-8 hidden lg:flex flex-col items-center gap-3 rounded-2xl border border-[#2D5A3C]/20 bg-white/90 p-5 backdrop-blur-xl shadow-xl ${isArabic ? 'lg:static lg:shrink-0' : ''}`}>
-          <div className='relative size-24 overflow-hidden rounded-full border-2 border-[#2D5A3C]/30 bg-[#EBF5EE] p-1.5 shadow-inner'>
+        <div
+          className={`absolute right-8 bottom-8 hidden flex-col items-center gap-3 rounded-2xl border border-white/20 bg-white/95 p-5 text-[#12304A] shadow-2xl backdrop-blur-xl lg:flex ${
+            isArabic ? 'lg:static lg:shrink-0' : ''
+          }`}
+        >
+          <div className='relative size-24 overflow-hidden rounded-full border-2 border-[#0D9488]/30 bg-slate-50 p-1.5 shadow-inner'>
             <Image
               src='/images/atlas-logo.png'
               alt={t('Atlas Retail 360')}
@@ -153,141 +174,151 @@ export default function HomePage() {
             />
           </div>
           <div className='text-center'>
-            <span className='block text-xs font-extrabold tracking-tight text-[#1E3F28]'>{t('Atlas Retail 360')}</span>
-            <span className='block text-[10px] font-bold uppercase tracking-wider text-[#2D5A3C]'>{t("Sport. Plus loin ensemble.")}</span>
+            <span className='block text-xs font-extrabold tracking-tight text-[#12304A]'>{t('Atlas Retail 360')}</span>
+            <span className='block text-[10px] font-bold tracking-wider text-[#0D9488] uppercase'>
+              {t('Sport. Plus loin ensemble.')}
+            </span>
           </div>
         </div>
       </div>
 
       {/* 2. ATLAS RETAIL 360 EN CHIFFRES */}
-      <div className='space-y-4'>
-        <div className='flex items-center justify-between'>
+      <div className='space-y-5'>
+        <div className='flex flex-wrap items-center justify-between gap-3'>
           <div>
-            <h2 className='text-xl md:text-2xl font-extrabold text-[#1E3F28]'>
-              {t("ATLAS RETAIL 360 en chiffres")}
+            <h2 className='text-xl font-extrabold tracking-tight text-[#12304A] md:text-2xl'>
+              {t('ATLAS RETAIL 360 en chiffres')}
             </h2>
-            <p className='text-xs md:text-sm text-slate-600 font-medium'>
-              {t("Présence internationale, puissance logistique et réseau omnisport unifié.")}
+            <p className='text-xs font-medium text-slate-500 md:text-sm'>
+              {t('Présence internationale, puissance logistique et réseau omnisport unifié.')}
             </p>
           </div>
-          <div className='hidden sm:flex items-center gap-1.5 text-xs font-bold text-[#2D5A3C] bg-[#EBF5EE] border border-[#2D5A3C]/20 px-3.5 py-1.5 rounded-xl shadow-sm'>
+          <div className='hidden items-center gap-1.5 rounded-xl border border-[#0D9488]/20 bg-[#0D9488]/10 px-3.5 py-1.5 text-xs font-bold text-[#0D9488] shadow-xs sm:flex'>
             <ShieldCheck className='size-4' />
-            <span>{t("Données certifiées Master BI")}</span>
+            <span>{t('Données certifiées Master BI')}</span>
           </div>
         </div>
 
-        <div className='grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6'>
+        <div className='grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4'>
           {/* 12 Magasins physiques */}
-          <div className='relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-lg hover:border-[#2D5A3C]/40 transition-all group'>
+          <div className='group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D9488]/40 hover:shadow-lg'>
             <div className='flex items-center justify-between'>
-              <div className='flex size-12 items-center justify-center rounded-xl bg-[#EBF5EE] text-[#2D5A3C] group-hover:bg-[#2D5A3C] group-hover:text-white transition-all'>
+              <div className='flex size-12 items-center justify-center rounded-xl bg-[#12304A]/10 text-[#12304A] transition-all group-hover:bg-[#12304A] group-hover:text-white'>
                 <Store className='size-6' />
               </div>
-              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>{t("Réseau")}</span>
+              <span className='rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-bold tracking-wider text-slate-600 uppercase'>
+                {t('Réseau')}
+              </span>
             </div>
             <div className='mt-4'>
-              <div className='text-3xl md:text-4xl font-black text-[#1E3F28]'>12</div>
-              <div className='text-sm font-bold text-slate-800 mt-1'>{t("Magasins physiques")}</div>
+              <div className='text-3xl font-black text-[#12304A] tabular-nums md:text-4xl'>12</div>
+              <div className='mt-1 text-sm font-bold text-slate-800'>{t('Magasins physiques')}</div>
             </div>
-            <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800'>
-              <CheckCircle2 className='size-3.5 text-emerald-700' />
-              <span>{t("Tunisie, France & Suisse")}</span>
+            <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-[#0D9488]'>
+              <CheckCircle2 className='size-3.5 shrink-0' />
+              <span>{t('Tunisie, France & Suisse')}</span>
             </div>
           </div>
 
           {/* 3 Pays d'activité */}
-          <div className='relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-lg hover:border-[#2D5A3C]/40 transition-all group'>
+          <div className='group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D9488]/40 hover:shadow-lg'>
             <div className='flex items-center justify-between'>
-              <div className='flex size-12 items-center justify-center rounded-xl bg-[#EBF5EE] text-[#2D5A3C] group-hover:bg-[#2D5A3C] group-hover:text-white transition-all'>
+              <div className='flex size-12 items-center justify-center rounded-xl bg-[#0D9488]/10 text-[#0D9488] transition-all group-hover:bg-[#0D9488] group-hover:text-white'>
                 <Globe2 className='size-6' />
               </div>
-              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>{t("Territoires")}</span>
+              <span className='rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-bold tracking-wider text-slate-600 uppercase'>
+                {t('Territoires')}
+              </span>
             </div>
             <div className='mt-4'>
-              <div className='text-3xl md:text-4xl font-black text-[#1E3F28]'>3</div>
-              <div className='text-sm font-bold text-slate-800 mt-1'>{t("Pays d'activité")}</div>
+              <div className='text-3xl font-black text-[#12304A] tabular-nums md:text-4xl'>3</div>
+              <div className='mt-1 text-sm font-bold text-slate-800'>{t("Pays d'activité")}</div>
             </div>
-            <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800'>
-              <CheckCircle2 className='size-3.5 text-emerald-700' />
-              <span>{t("Multi-devises (TND, EUR, CHF)")}</span>
+            <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-[#0D9488]'>
+              <CheckCircle2 className='size-3.5 shrink-0' />
+              <span>{t('Multi-devises (TND, EUR, CHF)')}</span>
             </div>
           </div>
 
           {/* 6 Familles de produits */}
-          <div className='relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-lg hover:border-[#2D5A3C]/40 transition-all group'>
+          <div className='group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D9488]/40 hover:shadow-lg'>
             <div className='flex items-center justify-between'>
-              <div className='flex size-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition-all'>
+              <div className='flex size-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-all group-hover:bg-amber-500 group-hover:text-white'>
                 <Layers className='size-6' />
               </div>
-              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>{t("Offre")}</span>
+              <span className='rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-bold tracking-wider text-slate-600 uppercase'>
+                {t('Offre')}
+              </span>
             </div>
             <div className='mt-4'>
-              <div className='text-3xl md:text-4xl font-black text-[#1E3F28]'>6</div>
-              <div className='text-sm font-bold text-slate-800 mt-1'>{t("Familles de produits")}</div>
+              <div className='text-3xl font-black text-[#12304A] tabular-nums md:text-4xl'>6</div>
+              <div className='mt-1 text-sm font-bold text-slate-800'>{t('Familles de produits')}</div>
             </div>
-            <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800'>
-              <CheckCircle2 className='size-3.5 text-emerald-700' />
-              <span>{t("Running, Rando, Fitness, Cycle...")}</span>
+            <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-[#0D9488]'>
+              <CheckCircle2 className='size-3.5 shrink-0' />
+              <span>{t('Running, Rando, Fitness, Cycle...')}</span>
             </div>
           </div>
 
           {/* 1 Canal e-commerce */}
-          <div className='relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-lg hover:border-[#2D5A3C]/40 transition-all group'>
+          <div className='group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D9488]/40 hover:shadow-lg'>
             <div className='flex items-center justify-between'>
-              <div className='flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition-all'>
+              <div className='flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition-all group-hover:bg-blue-600 group-hover:text-white'>
                 <ShoppingBag className='size-6' />
               </div>
-              <span className='text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded'>{t("Digital")}</span>
+              <span className='rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-bold tracking-wider text-slate-600 uppercase'>
+                {t('Digital')}
+              </span>
             </div>
             <div className='mt-4'>
-              <div className='text-3xl md:text-4xl font-black text-[#1E3F28]'>1</div>
-              <div className='text-sm font-bold text-slate-800 mt-1'>{t("Canal e-commerce")}</div>
+              <div className='text-3xl font-black text-[#12304A] tabular-nums md:text-4xl'>1</div>
+              <div className='mt-1 text-sm font-bold text-slate-800'>{t('Canal e-commerce')}</div>
             </div>
-            <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800'>
-              <CheckCircle2 className='size-3.5 text-emerald-700' />
-              <span>{t("Vente en ligne unifiée 360°")}</span>
+            <div className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-[#0D9488]'>
+              <CheckCircle2 className='size-3.5 shrink-0' />
+              <span>{t('Vente en ligne unifiée 360°')}</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* 3. EXPLOREZ NOTRE PLATEFORME */}
-      <div className='space-y-4'>
+      <div className='space-y-5'>
         <div>
-          <h2 className='text-xl md:text-2xl font-extrabold text-[#1E3F28]'>
-            {t("Explorez notre plateforme")}
+          <h2 className='text-xl font-extrabold tracking-tight text-[#12304A] md:text-2xl'>
+            {t('Explorez notre plateforme')}
           </h2>
-          <p className='text-xs md:text-sm text-slate-600 font-medium'>
-            {t("Les 4 piliers analytiques pour piloter la rentabilité et la croissance commerciale.")}
+          <p className='text-xs font-medium text-slate-500 md:text-sm'>
+            {t('Les 4 piliers analytiques pour piloter la rentabilité et la croissance commerciale.')}
           </p>
         </div>
 
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+        <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
           {/* Module 1: Analyse des ventes */}
           <Link
             href='/dashboard'
-            className='group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-xl hover:border-[#2D5A3C] transition-all'
+            className='group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D9488] hover:shadow-xl'
           >
             <div className='space-y-4'>
               <div className='flex items-center justify-between'>
-                <div className='flex size-12 items-center justify-center rounded-xl bg-[#EBF5EE] text-[#2D5A3C] group-hover:scale-110 transition-transform'>
+                <div className='flex size-12 items-center justify-center rounded-xl bg-[#0D9488]/10 text-[#0D9488] transition-transform group-hover:scale-110'>
                   <TrendingUp className='size-6' />
                 </div>
-                <span className='inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800'>
-                  {t("Temps réel")}
+                <span className='inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200/60'>
+                  {t('Temps réel')}
                 </span>
               </div>
               <div>
-                <h3 className='text-lg font-bold text-[#1E3F28] group-hover:text-[#2D5A3C] transition-colors'>
-                  {t("Analyse des ventes")}
+                <h3 className='text-lg font-bold text-[#12304A] transition-colors group-hover:text-[#0D9488]'>
+                  {t('Analyse des ventes')}
                 </h3>
-                <p className='text-sm text-slate-600 font-medium mt-1.5'>
+                <p className='mt-1.5 text-sm font-medium text-slate-600'>
                   {t("Suivre le chiffre d'affaires et les performances commerciales.")}
                 </p>
               </div>
             </div>
-            <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#2D5A3C] group-hover:translate-x-1.5 transition-transform'>
-              <span>{t("Consulter les ventes")}</span>
+            <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#0D9488] transition-transform group-hover:translate-x-1.5'>
+              <span>{t('Consulter les ventes')}</span>
               <DirectionalArrow className='size-3.5' />
             </div>
           </Link>
@@ -295,28 +326,28 @@ export default function HomePage() {
           {/* Module 2: Gestion des stocks */}
           <Link
             href='/products'
-            className='group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-xl hover:border-[#2D5A3C] transition-all'
+            className='group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D9488] hover:shadow-xl'
           >
             <div className='space-y-4'>
               <div className='flex items-center justify-between'>
-                <div className='flex size-12 items-center justify-center rounded-xl bg-[#EBF5EE] text-[#2D5A3C] group-hover:scale-110 transition-transform'>
+                <div className='flex size-12 items-center justify-center rounded-xl bg-[#12304A]/10 text-[#12304A] transition-transform group-hover:scale-110'>
                   <Package className='size-6' />
                 </div>
-                <span className='inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-800'>
-                  {t("Inventaire & Réassort")}
+                <span className='inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 ring-1 ring-blue-200/60'>
+                  {t('Inventaire & Réassort')}
                 </span>
               </div>
               <div>
-                <h3 className='text-lg font-bold text-[#1E3F28] group-hover:text-[#2D5A3C] transition-colors'>
-                  {t("Gestion des stocks")}
+                <h3 className='text-lg font-bold text-[#12304A] transition-colors group-hover:text-[#0D9488]'>
+                  {t('Gestion des stocks')}
                 </h3>
-                <p className='text-sm text-slate-600 font-medium mt-1.5'>
-                  {t("Suivre les niveaux de stock et les mouvements.")}
+                <p className='mt-1.5 text-sm font-medium text-slate-600'>
+                  {t('Suivre les niveaux de stock et les mouvements.')}
                 </p>
               </div>
             </div>
-            <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#2D5A3C] group-hover:translate-x-1.5 transition-transform'>
-              <span>{t("Voir le catalogue & stocks")}</span>
+            <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#0D9488] transition-transform group-hover:translate-x-1.5'>
+              <span>{t('Voir le catalogue & stocks')}</span>
               <DirectionalArrow className='size-3.5' />
             </div>
           </Link>
@@ -324,28 +355,28 @@ export default function HomePage() {
           {/* Module 3: Analyse des clients */}
           <Link
             href='/products'
-            className='group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-xl hover:border-[#2D5A3C] transition-all'
+            className='group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D9488] hover:shadow-xl'
           >
             <div className='space-y-4'>
               <div className='flex items-center justify-between'>
-                <div className='flex size-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700 group-hover:scale-110 transition-transform'>
+                <div className='flex size-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-transform group-hover:scale-110'>
                   <Users className='size-6' />
                 </div>
-                <span className='inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800'>
-                  {t("Segmentation RFM")}
+                <span className='inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 ring-1 ring-amber-200/60'>
+                  {t('Segmentation RFM')}
                 </span>
               </div>
               <div>
-                <h3 className='text-lg font-bold text-[#1E3F28] group-hover:text-[#2D5A3C] transition-colors'>
-                  {t("Analyse des clients")}
+                <h3 className='text-lg font-bold text-[#12304A] transition-colors group-hover:text-[#0D9488]'>
+                  {t('Analyse des clients')}
                 </h3>
-                <p className='text-sm text-slate-600 font-medium mt-1.5'>
-                  {t("Comprendre les segments et le comportement des clients.")}
+                <p className='mt-1.5 text-sm font-medium text-slate-600'>
+                  {t('Comprendre les segments et le comportement des clients.')}
                 </p>
               </div>
             </div>
-            <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#2D5A3C] group-hover:translate-x-1.5 transition-transform'>
-              <span>{t("Explorer la clientèle")}</span>
+            <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#0D9488] transition-transform group-hover:translate-x-1.5'>
+              <span>{t('Explorer la clientèle')}</span>
               <DirectionalArrow className='size-3.5' />
             </div>
           </Link>
@@ -353,37 +384,40 @@ export default function HomePage() {
           {/* Module 4: Performance financière */}
           <Link
             href='/reports'
-            className='group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-xl hover:border-[#2D5A3C] transition-all'
+            className='group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D9488] hover:shadow-xl'
           >
             <div className='space-y-4'>
               <div className='flex items-center justify-between'>
-                <div className='flex size-12 items-center justify-center rounded-xl bg-[#EBF5EE] text-[#2D5A3C] group-hover:scale-110 transition-transform'>
+                <div className='flex size-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600 transition-transform group-hover:scale-110'>
                   <DollarSign className='size-6' />
                 </div>
-                <span className='inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-1 text-xs font-bold text-purple-800'>
-                  {t("Rentabilité & Marge")}
+                <span className='inline-flex items-center gap-1 rounded-full bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700 ring-1 ring-purple-200/60'>
+                  {t('Rentabilité & Marge')}
                 </span>
               </div>
               <div>
-                <h3 className='text-lg font-bold text-[#1E3F28] group-hover:text-[#2D5A3C] transition-colors'>
-                  {t("Performance financière")}
+                <h3 className='text-lg font-bold text-[#12304A] transition-colors group-hover:text-[#0D9488]'>
+                  {t('Performance financière')}
                 </h3>
-                <p className='text-sm text-slate-600 font-medium mt-1.5'>
-                  {t("Analyser les marges, les budgets et les retours.")}
+                <p className='mt-1.5 text-sm font-medium text-slate-600'>
+                  {t('Analyser les marges, les budgets et les retours.')}
                 </p>
               </div>
             </div>
-            <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#2D5A3C] group-hover:translate-x-1.5 transition-transform'>
-              <span>{t("Rapports & Décisionnel")}</span>
+            <div className='mt-6 flex items-center gap-2 text-xs font-extrabold text-[#0D9488] transition-transform group-hover:translate-x-1.5'>
+              <span>{t('Rapports & Décisionnel')}</span>
               <DirectionalArrow className='size-3.5' />
             </div>
           </Link>
         </div>
       </div>
 
-      {/* 4. FOOTER CLAIR */}
-      <div className='rounded-2xl border border-[#2D5A3C]/15 bg-[#EBF5EE]/80 p-5 text-center text-xs text-[#2D5A3C] font-semibold shadow-sm'>
-        <span className='font-extrabold text-[#1E3F28]'>{t('ATLAS RETAIL 360')}</span> {t('· Business Intelligence & Decision Support · Sport. Plus loin ensemble.')}
+      {/* 4. FOOTER CHARTE ATLAS RETAIL 360 */}
+      <div className='rounded-2xl border border-slate-200 bg-white p-5 text-center text-xs font-semibold text-slate-600 shadow-xs'>
+        <span className='font-extrabold text-[#12304A]'>{t('ATLAS RETAIL 360')}</span>{' '}
+        <span className='text-[#0D9488]'>
+          {t('· Business Intelligence & Decision Support · Sport. Plus loin ensemble.')}
+        </span>
       </div>
     </div>
   )
